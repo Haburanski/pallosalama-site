@@ -775,11 +775,10 @@ function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 var CONFIG = {
   rejoin: true,
@@ -792,7 +791,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-11-28-harumanalways',
+  build: '2026-12-03-lyricstest',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -2765,6 +2764,56 @@ if (params.has('debug') || reportMode) makePanel();
       window.scrollTo(0, 0);
     }
   });
+}
+if (allLangs) {
+  var ly = document.createElement('div');
+  ly.id = 'lyrics';
+  ly.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(ly);
+  var cues = [],
+    fadeL = 1,
+    lastTxt = '',
+    lastTi = false;
+  var shift = Number(params.get('sanasiirto')) || 0;
+  fetch('/media/sanoitukset.json', {
+    cache: 'no-cache'
+  }).then(function (r) {
+    return r.json();
+  }).then(function (d) {
+    cues = d.tekstit || [];
+    fadeL = d.haivytys_s || 1;
+    log('LYRICS_LOADED', "".concat(cues.length, " texts shift=").concat(shift));
+  }).catch(function (e) {
+    return log('LYRICS_FAIL', String(e));
+  });
+  var _lyr = function lyr() {
+    var txt = '',
+      op = 0,
+      ti = false;
+    if (mode === 'ALBUM' && !held && cues.length) {
+      var p = a.currentTime - CONFIG.lobby + shift;
+      for (var i = 0; i < cues.length; i++) {
+        var c = cues[i];
+        if (p >= c.alku && p < c.loppu) {
+          txt = c.teksti;
+          ti = c.tyyppi === 'nimi';
+          op = Math.max(0, Math.min(1, (p - c.alku) / fadeL, (c.loppu - p) / fadeL));
+          break;
+        }
+      }
+    }
+    if (txt !== lastTxt) {
+      ly.textContent = txt;
+      lastTxt = txt;
+    }
+    if (ti !== lastTi) {
+      ly.className = ti ? 'title' : '';
+      lastTi = ti;
+    }
+    ly.style.opacity = op.toFixed(3);
+    requestAnimationFrame(_lyr);
+  };
+  requestAnimationFrame(_lyr);
 }
 log('V12_LOADED', "v".concat(CONFIG.version, " build ").concat(CONFIG.build, " lobby=3600 album=").concat(CONFIG.album, " file=").concat(CONFIG.file, " nativeIOS=").concat(nativeIPhoneAudio, " inApp=").concat(inApp, " lang=").concat(finnish ? 'fi' : 'other', " analytics=").concat(testSwitch ? 'off (test switch)' : 'on', " switches=").concat(['hourin', 'latency', 'nowebaudio', 'webaudio', 'iosfade', 'iosnative', 'debug'].filter(function (k) {
   return params.has(k);

@@ -1,0 +1,629 @@
+{
+ "albumi": "Pallosalama",
+ "tekija": "Harri Kalevi Sippola",
+ "kesto_s": 2009.05,
+ "haivytys_s": 1,
+ "selitys": "Ajat ovat albumiaikaa sekunteina: 0 = Pallosalaman alku. Sivustolla rivi näkyy tasatunti + albumiaika. Jokainen teksti häivytetään sisään ja ulos 1 s oman aikansa sisällä. tyyppi 'nimi' = kappaleen numero ja nimi, 'rivi' = sanoitusrivi.",
+ "kappaleet": [
+  {
+   "nro": 1,
+   "nimi": "Pallosalama",
+   "alku": 3
+  },
+  {
+   "nro": 2,
+   "nimi": "Kuva hiekassa",
+   "alku": 362
+  },
+  {
+   "nro": 3,
+   "nimi": "Keskipakoisvoima",
+   "alku": 697.09
+  },
+  {
+   "nro": 4,
+   "nimi": "Pato",
+   "alku": 1000.64
+  },
+  {
+   "nro": 5,
+   "nimi": "Olen pudonnut sinuun",
+   "alku": 1357.82
+  },
+  {
+   "nro": 6,
+   "nimi": "Satama",
+   "alku": 1597
+  }
+ ],
+ "tekstit": [
+  {
+   "alku": 3,
+   "loppu": 11,
+   "tyyppi": "nimi",
+   "kappale": 1,
+   "teksti": "1. Pallosalama"
+  },
+  {
+   "alku": 86.5,
+   "loppu": 94.9,
+   "tyyppi": "rivi",
+   "kappale": 1,
+   "teksti": "Se antaa mahdollisuuden"
+  },
+  {
+   "alku": 99.41,
+   "loppu": 107.78,
+   "tyyppi": "rivi",
+   "kappale": 1,
+   "teksti": "Se antaa mahdollisuuden"
+  },
+  {
+   "alku": 114.24,
+   "loppu": 123.29,
+   "tyyppi": "rivi",
+   "kappale": 1,
+   "teksti": "Nousta uuteen laivaan"
+  },
+  {
+   "alku": 128.57,
+   "loppu": 138.57,
+   "tyyppi": "rivi",
+   "kappale": 1,
+   "teksti": "Nousta uuteen aikaan"
+  },
+  {
+   "alku": 147.04,
+   "loppu": 159.17,
+   "tyyppi": "rivi",
+   "kappale": 1,
+   "teksti": "Pallosalama"
+  },
+  {
+   "alku": 161.93,
+   "loppu": 172.53,
+   "tyyppi": "rivi",
+   "kappale": 1,
+   "teksti": "Pallosalama"
+  },
+  {
+   "alku": 362,
+   "loppu": 368,
+   "tyyppi": "nimi",
+   "kappale": 2,
+   "teksti": "2. Kuva hiekassa"
+  },
+  {
+   "alku": 370.41,
+   "loppu": 376.29,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Olen antanut merelle vallan"
+  },
+  {
+   "alku": 385.87,
+   "loppu": 392.5,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Olen ollut kuin minua ei ois"
+  },
+  {
+   "alku": 401.24,
+   "loppu": 409.31,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Olen piirtänyt kuvani hiekkaan"
+  },
+  {
+   "alku": 417.41,
+   "loppu": 425.03,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Olen huuhtonut sen suolalla pois"
+  },
+  {
+   "alku": 443.8,
+   "loppu": 450.9,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Olen huuhtonut sen suolalla pois"
+  },
+  {
+   "alku": 457.01,
+   "loppu": 464.98,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Olen huuhtonut sen suolalla pois"
+  },
+  {
+   "alku": 488.64,
+   "loppu": 495.88,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Yötä vasten kun aurinko nousee"
+  },
+  {
+   "alku": 504.67,
+   "loppu": 510.87,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Liu’un luotasi väristä väriin"
+  },
+  {
+   "alku": 519.51,
+   "loppu": 528.44,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Kyyneleeni kun aaltoihin virtaa"
+  },
+  {
+   "alku": 535.08,
+   "loppu": 542.15,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Olen huuhtonut ne suolalla pois"
+  },
+  {
+   "alku": 561.29,
+   "loppu": 567.75,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Olen huuhtonut ne suolalla pois"
+  },
+  {
+   "alku": 574.41,
+   "loppu": 582.18,
+   "tyyppi": "rivi",
+   "kappale": 2,
+   "teksti": "Olen huuhtonut ne suolalla pois"
+  },
+  {
+   "alku": 697.09,
+   "loppu": 703.09,
+   "tyyppi": "nimi",
+   "kappale": 3,
+   "teksti": "3. Keskipakoisvoima"
+  },
+  {
+   "alku": 753.27,
+   "loppu": 759.82,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Olen tuntenut sen kuinka ajat minut pois"
+  },
+  {
+   "alku": 763.16,
+   "loppu": 769.2,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Hylkinyt oot voimaa rakastavaa"
+  },
+  {
+   "alku": 771.73,
+   "loppu": 777.8,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Karusellin pyörre minut kauas pakottaa"
+  },
+  {
+   "alku": 783.49,
+   "loppu": 787.33,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Keskipakoisvoima meidät erottaa"
+  },
+  {
+   "alku": 792.49,
+   "loppu": 796.06,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Keskipakoisvoima meidät erottaa"
+  },
+  {
+   "alku": 801.72,
+   "loppu": 804.33,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Keskipakoivoima"
+  },
+  {
+   "alku": 817.9,
+   "loppu": 823.11,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Toivonut oot kiertoradalta sä pois"
+  },
+  {
+   "alku": 826.98,
+   "loppu": 832.98,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Hylkinyt oot voimaa musertavaa"
+  },
+  {
+   "alku": 836.15,
+   "loppu": 841.81,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Tyhjyydessä kellut vailla painoa"
+  },
+  {
+   "alku": 847.34,
+   "loppu": 851.07,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Keskipakoisvoima meidät pelastaa"
+  },
+  {
+   "alku": 856.27,
+   "loppu": 859.87,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Keskipakoisvoima meidät pelastaa"
+  },
+  {
+   "alku": 865.54,
+   "loppu": 869.21,
+   "tyyppi": "rivi",
+   "kappale": 3,
+   "teksti": "Keskipakoisvoima meidät pelastaa"
+  },
+  {
+   "alku": 1000.64,
+   "loppu": 1006.64,
+   "tyyppi": "nimi",
+   "kappale": 4,
+   "teksti": "4. Pato"
+  },
+  {
+   "alku": 1084.56,
+   "loppu": 1089.42,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Oletko antanut sen liekin tulla"
+  },
+  {
+   "alku": 1091.07,
+   "loppu": 1095.74,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Olenko sallinut sun yksin olla"
+  },
+  {
+   "alku": 1101.14,
+   "loppu": 1106.42,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Olenko aukaissut sen kaiken sulle"
+  },
+  {
+   "alku": 1108.38,
+   "loppu": 1112.89,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Oletko antanut mun luokses tulla"
+  },
+  {
+   "alku": 1115.81,
+   "loppu": 1121.25,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Oletko pelännyt sä antaa olla"
+  },
+  {
+   "alku": 1131.18,
+   "loppu": 1136.59,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Oletko pelännyt sä antaa olla"
+  },
+  {
+   "alku": 1146.78,
+   "loppu": 1151.9,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Oletko pelännyt sä antaa olla"
+  },
+  {
+   "alku": 1159.82,
+   "loppu": 1164.39,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Oletko kuunnellut kun huudan hiljaa"
+  },
+  {
+   "alku": 1166.92,
+   "loppu": 1172.48,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Ilmasta tuntenutko tuulen voimaa"
+  },
+  {
+   "alku": 1176.96,
+   "loppu": 1181.99,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Olenko kertonut sen kaiken sulle"
+  },
+  {
+   "alku": 1184.52,
+   "loppu": 1189.78,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Olenko sulkenut sen portin vuolaan"
+  },
+  {
+   "alku": 1191.78,
+   "loppu": 1197.81,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Oletko kuullut kuinka huudan hiljaa"
+  },
+  {
+   "alku": 1206.55,
+   "loppu": 1212.64,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Oletko kuullut kuinka huudan hiljaa"
+  },
+  {
+   "alku": 1221.68,
+   "loppu": 1228.88,
+   "tyyppi": "rivi",
+   "kappale": 4,
+   "teksti": "Oletko kuullut kuinka huudan hiljaa"
+  },
+  {
+   "alku": 1357.82,
+   "loppu": 1365.82,
+   "tyyppi": "nimi",
+   "kappale": 5,
+   "teksti": "5. Olen pudonnut sinuun"
+  },
+  {
+   "alku": 1403.61,
+   "loppu": 1409.28,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Vierellä sun"
+  },
+  {
+   "alku": 1411.08,
+   "loppu": 1416.92,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Olla mä saan"
+  },
+  {
+   "alku": 1418.45,
+   "loppu": 1425.6,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Silmissä sun"
+  },
+  {
+   "alku": 1425.81,
+   "loppu": 1435.57,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Voitan uudestaan"
+  },
+  {
+   "alku": 1437.1,
+   "loppu": 1448.66,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Olen pudonnut sinuun"
+  },
+  {
+   "alku": 1452.0,
+   "loppu": 1462.76,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Olen pudonnut sinuun"
+  },
+  {
+   "alku": 1472.84,
+   "loppu": 1479.23,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Vuorelle mun"
+  },
+  {
+   "alku": 1480.27,
+   "loppu": 1485.64,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Tulla sä saat"
+  },
+  {
+   "alku": 1487.73,
+   "loppu": 1494.41,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Voimasta sun"
+  },
+  {
+   "alku": 1495.07,
+   "loppu": 1504.64,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Nousen uuteen aikaan"
+  },
+  {
+   "alku": 1506.37,
+   "loppu": 1518.03,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Olen pudonnut sinuun"
+  },
+  {
+   "alku": 1521.14,
+   "loppu": 1532.37,
+   "tyyppi": "rivi",
+   "kappale": 5,
+   "teksti": "Olen pudonnut sinuun"
+  },
+  {
+   "alku": 1597,
+   "loppu": 1601,
+   "tyyppi": "nimi",
+   "kappale": 6,
+   "teksti": "6. Satama"
+  },
+  {
+   "alku": 1669.36,
+   "loppu": 1678.46,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Suutelen"
+  },
+  {
+   "alku": 1680.05,
+   "loppu": 1686.62,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "ilmaasi taas"
+  },
+  {
+   "alku": 1690.88,
+   "loppu": 1700.12,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Kuuntelen"
+  },
+  {
+   "alku": 1701.58,
+   "loppu": 1707.02,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "aavan hautaa"
+  },
+  {
+   "alku": 1712.18,
+   "loppu": 1719.14,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Sä tuut"
+  },
+  {
+   "alku": 1720.43,
+   "loppu": 1726.94,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "aaveena luo"
+  },
+  {
+   "alku": 1728.29,
+   "loppu": 1735.33,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Ja kutsuu"
+  },
+  {
+   "alku": 1736.92,
+   "loppu": 1745.06,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "ikuinen tuo"
+  },
+  {
+   "alku": 1766.29,
+   "loppu": 1774.73,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Ohjailen"
+  },
+  {
+   "alku": 1777.02,
+   "loppu": 1782.59,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "hiljaa lauttaa"
+  },
+  {
+   "alku": 1787.82,
+   "loppu": 1796.6,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Suunnaton"
+  },
+  {
+   "alku": 1798.66,
+   "loppu": 1804.06,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "kaipuu kaukaa"
+  },
+  {
+   "alku": 1809.09,
+   "loppu": 1816.59,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Mä tuun"
+  },
+  {
+   "alku": 1817.63,
+   "loppu": 1823.83,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "haaveena luo"
+  },
+  {
+   "alku": 1825.36,
+   "loppu": 1832.19,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Ja kutsuu"
+  },
+  {
+   "alku": 1833.82,
+   "loppu": 1841.95,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "ikuinen tuo"
+  },
+  {
+   "alku": 1907.36,
+   "loppu": 1914.45,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Se missä olen satama"
+  },
+  {
+   "alku": 1915.33,
+   "loppu": 1921.55,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Oot tullutko sä olemaan"
+  },
+  {
+   "alku": 1923.62,
+   "loppu": 1926.45,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Jos luonasi on kotona"
+  },
+  {
+   "alku": 1931.69,
+   "loppu": 1939.34,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Niin antaudun mä kokonaan"
+  },
+  {
+   "alku": 1952.41,
+   "loppu": 1960.24,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "Kiitos kun kuuntelit"
+  },
+  {
+   "alku": 1969.98,
+   "loppu": 1979.45,
+   "tyyppi": "rivi",
+   "kappale": 6,
+   "teksti": "(c) Harri Kalevi Sippola 2026"
+  }
+ ]
+}
