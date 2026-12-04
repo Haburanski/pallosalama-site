@@ -51,7 +51,9 @@ TJ = os.path.join(root, 'press', 'tracks.json')
 TA = json.load(open(TJ, encoding='utf-8')) if os.path.exists(TJ) else {}
 TK = TA.get('kappaleet', [])
 tracks = [{'n': i + 1, 'name': k.get('nimi', ''), 'file': k.get('file') or (TK[i].get('file', '') if i < len(TK) else ''),
-           'mp3': k.get('mp3') or (TK[i].get('mp3', '') if i < len(TK) else '')} for i, k in enumerate(C.get('kappaleet', []))]
+           'mp3': k.get('mp3') or (TK[i].get('mp3', '') if i < len(TK) else ''),
+           'dur': k.get('kesto') or (TK[i].get('kesto', '') if i < len(TK) else '')} for i, k in enumerate(C.get('kappaleet', []))]
+intro = ''.join('<p>%s</p>' % inline(x.strip()).replace('\n', '<br>') for x in re.split(r'\n\s*\n', TA.get('johdanto') or '') if x.strip())
 ALB = TA.get('albumi', {})
 album_html = ('<a class="btn" href="%s" download>%s</a>' % (e(ALB['file']), e(ALB.get('label') or 'Lataa koko albumi (MP3)'))) if ALB.get('file') else ''
 j = lambda o: json.dumps(o, ensure_ascii=False).replace('<', '\\u003c')
@@ -107,10 +109,13 @@ h2{font-weight:500;font-size:%(h3)spx;margin:0 0 14px}
 .list .dl{color:var(--fg);font-size:.92em;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px;white-space:nowrap}
 .list .dl:hover{border-color:var(--mute)}
 .list .soon{color:var(--mute);font-size:.85em;white-space:nowrap}
-.tracks li{grid-template-columns:36px minmax(0,1fr) auto auto}
+.tracks li{grid-template-columns:36px minmax(0,1fr) auto auto auto}
+.tracks .dur{color:var(--mute);font-variant-numeric:tabular-nums;font-size:.92em}
+.intro{color:var(--mute);margin:0 0 18px;font-size:%(lista)spx}
+.intro p{margin:0 0 .5em}
 .tracks .tp{background:none;border:1px solid var(--line);color:var(--fg);border-radius:50%%;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .tracks .tp svg{width:12px;height:12px}
-@media (max-width:560px){.list li{grid-template-columns:28px 52px minmax(0,1fr);}.list .dl,.list .soon{grid-column:3}.list .th{width:52px;height:40px}.tracks li{grid-template-columns:28px minmax(0,1fr) auto}.tracks .dl,.tracks .soon{grid-column:2}}
+@media (max-width:560px){.list li{grid-template-columns:28px 52px minmax(0,1fr);}.list .dl,.list .soon{grid-column:3}.list .th{width:52px;height:40px}.tracks li{grid-template-columns:28px minmax(0,1fr) auto auto}.tracks .dl,.tracks .soon{grid-column:2/5;justify-self:start}}
 footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
 .list .th.zoom{cursor:zoom-in}
 .lb{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;background:rgba(0,0,0,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:56px 16px 24px;box-sizing:border-box}
@@ -149,6 +154,7 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
   </div>
   <div class="card">
     <h2>Kappaleet</h2>
+    ''' + (('<div class="intro">%s</div>' % intro) if intro else '') + '''
     <ul class="list tracks" id="tracks"></ul>
   </div>
   <footer>© Harri Kalevi Sippola 2026</footer>
@@ -178,7 +184,7 @@ lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbbody)clos
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!lb.hidden)closeLb();});
 var tl=document.getElementById('tracks'),player=document.getElementById('player'),cur=null;
 TRACKS.forEach(function(t){var li=document.createElement('li');var src=t.mp3||t.file;
- li.innerHTML='<span class="n">'+t.n+'</span><span class="nm">'+esc(t.name)+'</span>'+(src?'<button class="tp" type="button" aria-label="Soita '+esc(t.name)+'" data-n="'+t.n+'"><svg viewBox="0 0 24 24"><path d="'+PLAY+'" fill="currentColor"/></svg></button>':'<span></span>')+(t.file?'<a class="dl" href="'+esc(t.file)+'" download>Lataa WAV</a>':'<span class="soon">Tulossa</span>');
+ li.innerHTML='<span class="n">'+t.n+'</span><span class="nm">'+esc(t.name)+'</span><span class="dur">'+esc(t.dur||'')+'</span>'+(src?'<button class="tp" type="button" aria-label="Soita '+esc(t.name)+'" data-n="'+t.n+'"><svg viewBox="0 0 24 24"><path d="'+PLAY+'" fill="currentColor"/></svg></button>':'<span></span>')+(t.file?'<a class="dl" href="'+esc(t.file)+'" download>Lataa WAV</a>':'<span class="soon">Tulossa</span>');
  tl.appendChild(li);});
 function track(n){for(var i=0;i<TRACKS.length;i++)if(TRACKS[i].n===n)return TRACKS[i];}
 function src(t){return t&&(t.mp3||t.file)}
