@@ -33,8 +33,8 @@
   }
  ],
  "albumi": {
-  "file": "",
-  "label": "Lataa koko albumi (MP3)"
+  "file": "https://audio.pallosalama.fi/HKS%20Pallosalama%20koko%20levy%20MP3.mp3",
+  "label": "Lataa koko albumi (MP3, 64 Mt)"
  },
  "johdanto": "Yksittäiset singlet saatavilla radiota, podcasteja ja lisensointia varten.\n\nItse teoksessa kappaleet on miksattu yhteen."
 }
