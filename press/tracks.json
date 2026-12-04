@@ -1,0 +1,12 @@
+{
+ "_note": "Audio for the press page, kept apart from content.json (which is overwritten from the editor). WAVs live in R2 (bucket pallosalama-audio, served at audio.pallosalama.fi); MP3 previews in press/audio/.",
+ "kappaleet": [
+  {"mp3": "/press/audio/01_Pallosalama.mp3", "file": "https://audio.pallosalama.fi/01_Pallosalama.wav"},
+  {"mp3": "/press/audio/02_Kuva_hiekassa.mp3", "file": "https://audio.pallosalama.fi/02_Kuva_hiekassa.wav"},
+  {"mp3": "/press/audio/03_Keskipakoisvoima.mp3", "file": "https://audio.pallosalama.fi/03_Keskipakoisvoima.wav"},
+  {"mp3": "/press/audio/04_Pato.mp3", "file": "https://audio.pallosalama.fi/04_Pato.wav"},
+  {"mp3": "/press/audio/05_Olen_pudonnut_sinuun.mp3", "file": "https://audio.pallosalama.fi/05_Olen_pudonnut_sinuun.wav"},
+  {"mp3": "/press/audio/06_Satama.mp3", "file": "https://audio.pallosalama.fi/06_Satama.wav"}
+ ],
+ "albumi": {"file": "", "label": "Lataa koko albumi (MP3)"}
+}

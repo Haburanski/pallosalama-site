@@ -28,6 +28,8 @@ h1{font-weight:500;font-size:39px;line-height:1.1;margin:0 0 6px}
 .play{width:58px;height:58px;border-radius:50%;border:0;background:var(--fg);color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
 .play svg{width:36%;height:36%}
 .play:disabled{opacity:.35;cursor:default}
+.btn{display:inline-flex;align-items:center;color:var(--fg);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:11px 16px;font-size:15px;margin-left:auto}
+.btn:hover{border-color:var(--mute)}
 .now{display:flex;flex-direction:column;min-width:0;font-size:15.5px}
 .now b{font-weight:500}
 .now span{color:var(--mute);font-size:.85em}
@@ -89,6 +91,7 @@ if(document.body)build();else document.addEventListener('DOMContentLoaded',build
     <div class="actions">
       <button class="play" id="mainPlay" type="button" aria-label="Soita Keskipakoisvoima"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mainIcon" d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <div class="now"><b>Keskipakoisvoima</b><span id="mainState">Pallosalama · kappale 3</span><div class="prog"><i id="mainProg"></i></div></div>
+      
     </div>
     <div class="text"><p>Harri Sippola on helvetin kova jätkä ylipäätään</p><p>Porilaistaustainen muusikko Harri Kalevi Sippola (Magyar Posse, Kuusumun Profeetta) on julkaissut ensimmäisen soolo</p><p>Teos soi aina tasatunneinen osoitteessa pallosalama.fi</p><p>Liityttäessä kuunteluun sivustolla soi odotusmusiikki, joka johdattaa kuulijan itse teokseen. Teoksen kuunteluun ei voi liittyä kesken.</p><p>Musiikki on tyyliltään Eno/Pärt tyylistä ambientia suomiteksteillä.</p><p>Artisti on saatavilla livekeikoille välillä kesäkuu-syyskuu 2027. Keikkojen mitta voi vaihdella 30 ja 120 minuutin välillä tarpeen mukaan. Artisti on festivaalien lisäksi erityisen kiinnostunut soittamaan takapihoilla, ladoissa, vuonoissa, vuorilla, hylätyissä teollisuusrakennuksissa ja oikeastaan missä vaan.</p></div>
     <a class="work" href="https://pallosalama.fi" target="_blank" rel="noopener"><b>Linkki  itse teokseen (pallosalama.fi, aukeaa uuteen ikkunaan)</b></a>
@@ -111,7 +114,7 @@ if(document.body)build();else document.addEventListener('DOMContentLoaded',build
 <audio id="player" preload="none"></audio>
 <script>
 var MEDIA=[{"name": "Pallosalama, still nettisivulta", "type": "JPG · 416 kt", "file": "/press/media/pallosalama_nettisivu_still.jpg", "thumb": "/press/media/pallosalama_nettisivu_still_thumb.jpg"}, {"name": "Harri Kalevi Sippola, promokuva", "type": "Kuva", "file": "", "thumb": ""}, {"name": "Pallosalama, sanat", "type": "PDF · 60 kt", "file": "/press/media/Pallosalama_sanat.pdf", "thumb": "/press/media/Pallosalama_sanat_thumb.jpg"}];
-var TRACKS=[{"n": 1, "name": "Pallosalama", "file": "", "mp3": ""}, {"n": 2, "name": "Kuva hiekassa", "file": "", "mp3": ""}, {"n": 3, "name": "Keskipakoisvoima", "file": "", "mp3": ""}, {"n": 4, "name": "Pato", "file": "", "mp3": ""}, {"n": 5, "name": "Olen pudonnut sinuun", "file": "", "mp3": ""}, {"n": 6, "name": "Satama", "file": "", "mp3": ""}];
+var TRACKS=[{"n": 1, "name": "Pallosalama", "file": "https://audio.pallosalama.fi/01_Pallosalama.wav", "mp3": "/press/audio/01_Pallosalama.mp3"}, {"n": 2, "name": "Kuva hiekassa", "file": "https://audio.pallosalama.fi/02_Kuva_hiekassa.wav", "mp3": "/press/audio/02_Kuva_hiekassa.mp3"}, {"n": 3, "name": "Keskipakoisvoima", "file": "https://audio.pallosalama.fi/03_Keskipakoisvoima.wav", "mp3": "/press/audio/03_Keskipakoisvoima.mp3"}, {"n": 4, "name": "Pato", "file": "https://audio.pallosalama.fi/04_Pato.wav", "mp3": "/press/audio/04_Pato.mp3"}, {"n": 5, "name": "Olen pudonnut sinuun", "file": "https://audio.pallosalama.fi/05_Olen_pudonnut_sinuun.wav", "mp3": "/press/audio/05_Olen_pudonnut_sinuun.mp3"}, {"n": 6, "name": "Satama", "file": "https://audio.pallosalama.fi/06_Satama.wav", "mp3": "/press/audio/06_Satama.mp3"}];
 var MAIN=3;
 var PLAY='M7 4.5v15l13-7.5z',PAUSE='M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}

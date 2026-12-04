@@ -47,7 +47,13 @@ def fileinfo(path, fallback):
     size = ('%d kt' % max(1, round(n / 1000))) if n < 1000000 else ('%.1f Mt' % (n / 1000000)).replace('.', ',')
     return '%s · %s' % (ext, size)
 for m in media: m['type'] = fileinfo(m['file'], m['type'])
-tracks = [{'n': i + 1, 'name': k.get('nimi', ''), 'file': k.get('file', ''), 'mp3': k.get('mp3', '')} for i, k in enumerate(C.get('kappaleet', []))]
+TJ = os.path.join(root, 'press', 'tracks.json')
+TA = json.load(open(TJ, encoding='utf-8')) if os.path.exists(TJ) else {}
+TK = TA.get('kappaleet', [])
+tracks = [{'n': i + 1, 'name': k.get('nimi', ''), 'file': k.get('file') or (TK[i].get('file', '') if i < len(TK) else ''),
+           'mp3': k.get('mp3') or (TK[i].get('mp3', '') if i < len(TK) else '')} for i, k in enumerate(C.get('kappaleet', []))]
+ALB = TA.get('albumi', {})
+album_html = ('<a class="btn" href="%s" download>%s</a>' % (e(ALB['file']), e(ALB.get('label') or 'Lataa koko albumi (MP3)'))) if ALB.get('file') else ''
 j = lambda o: json.dumps(o, ensure_ascii=False).replace('<', '\\u003c')
 main = tracks[(C.get('paa') or 1) - 1] if tracks else {'name': '', 'n': 1}
 page = '''<!doctype html>
@@ -74,6 +80,8 @@ h1{font-weight:500;font-size:%(otsikko)spx;line-height:1.1;margin:0 0 6px}
 .play{width:%(play)spx;height:%(play)spx;border-radius:50%%;border:0;background:var(--fg);color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
 .play svg{width:36%%;height:36%%}
 .play:disabled{opacity:.35;cursor:default}
+.btn{display:inline-flex;align-items:center;color:var(--fg);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:11px 16px;font-size:15px;margin-left:auto}
+.btn:hover{border-color:var(--mute)}
 .now{display:flex;flex-direction:column;min-width:0;font-size:%(soitin)spx}
 .now b{font-weight:500}
 .now span{color:var(--mute);font-size:.85em}
@@ -126,6 +134,7 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
     <div class="actions">
       <button class="play" id="mainPlay" type="button" aria-label="Soita ''' + e(main['name']) + '''"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mainIcon" d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <div class="now"><b>''' + e(main['name']) + '''</b><span id="mainState">Pallosalama · kappale ''' + str(main['n']) + '''</span><div class="prog"><i id="mainProg"></i></div></div>
+      ''' + album_html + '''
     </div>
     <div class="text">''' + paras + '''</div>
     <a class="work" href="''' + e(link) + '''" target="_blank" rel="noopener">''' + (('<small>%s</small>' % e(C['teosOts'])) if C.get('teosOts') else '') + '<b>' + e(C.get('teosTeksti')) + '''</b></a>
