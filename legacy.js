@@ -784,7 +784,7 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
 var CONFIG = {
   rejoin: true,
   albumVideo: false,
-  file: 'https://audio.pallosalama.fi/Pallosalama_master5.mp3',
+  file: 'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3',
   lobby: 3600,
   album: 2009,
   cycle: 3600,
@@ -792,7 +792,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-10-r2devswitch2',
+  build: '2026-12-10-r2devtemp',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
