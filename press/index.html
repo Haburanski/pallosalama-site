@@ -23,6 +23,7 @@ body{font-family:'Akt',system-ui,sans-serif;font-size:17px;line-height:1.6;paddi
 .bgv{height:100%;width:44vw;object-fit:cover;object-position:50% 30%;display:block;-webkit-mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent)}
 @media (max-width:760px){.bgw{top:-50px;height:700px}.bgv{width:100%;object-position:50% 0;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}}
 .wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:28px 0 64px}
+.pagelabel{margin:0 0 14px;font-weight:500;font-size:15px;letter-spacing:.22em;text-align:center;color:var(--fg)}
 .hero{display:block;width:100%;aspect-ratio:100/31;object-fit:cover;border-radius:var(--r);background:var(--card);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));margin-bottom:var(--gap)}
 .card{background:var(--card);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border-radius:var(--r);margin-bottom:var(--gap);padding:clamp(24px,5vw,56px)}
 h1{font-weight:500;font-size:39px;line-height:1.1;margin:0 0 6px}
@@ -98,6 +99,7 @@ if(document.body)build();else document.addEventListener('DOMContentLoaded',build
 <body>
 <div class="bgw" aria-hidden="true"><video class="bgv" src="/media/background.mp4" poster="/media/background_poster.jpg" autoplay loop muted playsinline></video></div>
 <div class="wrap">
+  <p class="pagelabel">PRESSISIVU</p>
   <div class="card">
     <h1>Harri Kalevi Sippola: Pallosalama</h1>
     <p class="meta">6 kappaletta · 34 min · 2026</p>
