@@ -782,6 +782,8 @@ function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Sym
 function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 var CONFIG = {
+  lyricsMain: false,
+  lyricsUntil: '2026-12-14T03:00:00+02:00',
   rejoin: true,
   albumVideo: false,
   file: 'https://audio.pallosalama.fi/Pallosalama_master5.mp3',
@@ -793,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-10-lyricsmobile',
+  build: '2026-12-10-lyricsweekendready',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -1250,7 +1252,7 @@ document.querySelectorAll('#langs [data-lang]').forEach(function (b) {
 var isAndroid = /Android/i.test(navigator.userAgent);
 var firefoxAndroid = isAndroid && /Firefox\//.test(navigator.userAgent);
 var reportMode = params.has('report');
-var testSwitch = ['rejoinedit', 'hourin', 'debug', 'latency', 'nowebaudio', 'webaudio', 'iosfade', 'iosnative'].some(function (k) {
+var testSwitch = ['rejoinedit', 'hourin', 'debug', 'latency', 'nowebaudio', 'webaudio', 'iosfade', 'iosnative', 'sanat'].some(function (k) {
   return params.has(k);
 }) || allLangs;
 var mainSite = /^(www\.)?pallosalama\.fi$/i.test(location.hostname);
@@ -2858,7 +2860,10 @@ if (params.has('debug') || reportMode) makePanel();
     }
   });
 }
-if (allLangs) {
+var lyricsOpen = function lyricsOpen() {
+  return allLangs || params.has('sanat') || CONFIG.lyricsMain && Date.now() < Date.parse(CONFIG.lyricsUntil);
+};
+if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
   var ly = document.createElement('div');
   ly.id = 'lyrics';
   ly.setAttribute('aria-hidden', 'true');
@@ -2883,7 +2888,7 @@ if (allLangs) {
     var txt = '',
       op = 0,
       ti = false;
-    if (mode === 'ALBUM' && !held && cues.length) {
+    if (mode === 'ALBUM' && !held && cues.length && lyricsOpen()) {
       var p = a.currentTime - CONFIG.lobby + shift;
       for (var i = 0; i < cues.length; i++) {
         var c = cues[i];

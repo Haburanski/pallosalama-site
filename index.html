@@ -324,7 +324,7 @@ setTimeout(function(){var v=document.getElementById('bgvid');if(v)show('video: p
 // V12.9 (20 Oct, hosting move): the MP3 lives in Cloudflare R2 (too big for page hosting). It is a different
 // address than the page, so the audio element asks for it with CORS (crossorigin) - without that, Web Audio
 // (Android Chrome, iPhone fade path) would play silence. The R2 bucket has a matching CORS rule.
-const CONFIG={rejoin:true,albumVideo:false,file:'https://audio.pallosalama.fi/Pallosalama_master5.mp3',fallbackFile:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec: if the music does not start or stalls for 8 s, the page switches to the fallback address by itself */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-10-lyricsmobile',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
+const CONFIG={lyricsMain:false,lyricsUntil:'2026-12-14T03:00:00+02:00',rejoin:true,albumVideo:false,file:'https://audio.pallosalama.fi/Pallosalama_master5.mp3',fallbackFile:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec: if the music does not start or stalls for 8 s, the page switches to the fallback address by itself */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-10-lyricsweekendready',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
 if(!CONFIG.albumVideo)document.body.classList.add('no-album-video');
 const $=id=>document.getElementById(id);
 const a=$('lobby-audio'),btn=$('sound-toggle'),clock=$('clock'),label=$('clock-label'),message=$('lobby-message'),badge=$('live-badge'),blackout=$('blackout');
@@ -387,7 +387,7 @@ const isAndroid=/Android/i.test(navigator.userAgent);
 const firefoxAndroid=isAndroid&&/Firefox\//.test(navigator.userAgent);
 // V12.9 analytics (GoatCounter, no cookies). Not loaded at all when any test switch is in the address,
 // so Harri's own test runs do not pollute the numbers. The test site is counted under its own name.
-/* ?report = debug panel with everything else exactly as for normal visitors (analytics on). */const reportMode=params.has('report');const testSwitch=['rejoinedit','hourin','debug','latency','nowebaudio','webaudio','iosfade','iosnative'].some(k=>params.has(k))||allLangs;
+/* ?report = debug panel with everything else exactly as for normal visitors (analytics on). */const reportMode=params.has('report');const testSwitch=['rejoinedit','hourin','debug','latency','nowebaudio','webaudio','iosfade','iosnative','sanat'].some(k=>params.has(k))||allLangs;
 const mainSite=/^(www\.)?pallosalama\.fi$/i.test(location.hostname);
 const gcPrefix=mainSite?'':location.hostname+' ';
 let gcQueue=[];
@@ -833,9 +833,11 @@ if(params.has('debug')||reportMode)makePanel();
 {let taps=[];const f=document.querySelector('.foot');if(f)f.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=5){taps=[];makePanel();window.scrollTo(0,0);}});}
 /* 3 Dec (Harri): lyrics during the album, on /haruman only (test). Each text fades in and out by 1 s inside its own time.
    Album time = audio position - lobby. ?sanasiirto=N shows the lyrics N s further on (to test later songs without waiting). */
-if(allLangs){const ly=document.createElement('div');ly.id='lyrics';ly.setAttribute('aria-hidden','true');document.body.appendChild(ly);let cues=[],fadeL=1,lastTxt='',lastTi=false;const shift=Number(params.get('sanasiirto'))||0;
+/* 10 Dec (Harri): lyrics on the main site for a weekend: CONFIG.lyricsMain:true turns them on, they switch off by themselves at CONFIG.lyricsUntil (real time). ?sanat shows them for testing. /haruman always has them. */
+const lyricsOpen=()=>allLangs||params.has('sanat')||(CONFIG.lyricsMain&&Date.now()<Date.parse(CONFIG.lyricsUntil));
+if(allLangs||params.has('sanat')||CONFIG.lyricsMain){const ly=document.createElement('div');ly.id='lyrics';ly.setAttribute('aria-hidden','true');document.body.appendChild(ly);let cues=[],fadeL=1,lastTxt='',lastTi=false;const shift=Number(params.get('sanasiirto'))||0;
  fetch('/media/sanoitukset.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{cues=d.tekstit||[];fadeL=d.haivytys_s||1;log('LYRICS_LOADED',`${cues.length} texts shift=${shift}`);}).catch(e=>log('LYRICS_FAIL',String(e)));
- const lyr=()=>{let txt='',op=0,ti=false;if(mode==='ALBUM'&&!held&&cues.length){const p=a.currentTime-CONFIG.lobby+shift;for(let i=0;i<cues.length;i++){const c=cues[i];if(p>=c.alku&&p<c.loppu){txt=c.teksti;ti=c.tyyppi==='nimi';op=Math.max(0,Math.min(1,(p-c.alku)/fadeL,(c.loppu-p)/fadeL));break;}}}
+ const lyr=()=>{let txt='',op=0,ti=false;if(mode==='ALBUM'&&!held&&cues.length&&lyricsOpen()){const p=a.currentTime-CONFIG.lobby+shift;for(let i=0;i<cues.length;i++){const c=cues[i];if(p>=c.alku&&p<c.loppu){txt=c.teksti;ti=c.tyyppi==='nimi';op=Math.max(0,Math.min(1,(p-c.alku)/fadeL,(c.loppu-p)/fadeL));break;}}}
   if(txt!==lastTxt){ly.textContent=txt;lastTxt=txt;}if(ti!==lastTi){ly.className=ti?'title':'';lastTi=ti;}ly.style.opacity=op.toFixed(3);requestAnimationFrame(lyr);};
  requestAnimationFrame(lyr);}
 log('V12_LOADED',`v${CONFIG.version} build ${CONFIG.build} lobby=3600 album=${CONFIG.album} file=${CONFIG.file} nativeIOS=${nativeIPhoneAudio} inApp=${inApp} lang=${finnish?'fi':'other'} analytics=${testSwitch?'off (test switch)':'on'} switches=${['hourin','latency','nowebaudio','webaudio','iosfade','iosnative','debug'].filter(k=>params.has(k)).map(k=>k+'='+params.get(k)).join(',')||'none'}${clockOffset?` TEST_CLOCK_OFFSET=${clockOffset.toFixed(1)}s`:''}`);setInterval(tick,250);tick();
