@@ -792,7 +792,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-10-r2devswitch',
+  build: '2026-12-10-r2devswitch2',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
