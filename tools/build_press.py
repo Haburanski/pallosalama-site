@@ -77,7 +77,7 @@ body{font-family:'Akt',system-ui,sans-serif;font-size:%(teksti)spx;line-height:1
 .bgv{height:100%%;width:44vw;object-fit:cover;object-position:50%% 30%%;display:block;-webkit-mask-image:linear-gradient(to right,transparent,#000 18%%,#000 82%%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%%,#000 82%%,transparent)}
 @media (max-width:760px){.bgw{top:-50px;height:700px}.bgv{width:100%%;object-position:50%% 0;-webkit-mask-image:linear-gradient(to bottom,#000 78%%,transparent);mask-image:linear-gradient(to bottom,#000 78%%,transparent)}}
 .wrap{position:relative;z-index:1;max-width:%(leveys)spx;margin:0 auto;padding:28px 0 64px}
-.pagelabel{margin:0 0 14px;padding:0 clamp(24px,5vw,56px);font-weight:500;font-size:15px;letter-spacing:.22em;text-align:left;color:var(--fg)}
+.pagelabel{margin:0 0 18px;font-weight:500;font-size:15px;letter-spacing:.22em;text-align:left;color:var(--fg)}
 .hero{display:block;width:100%%;aspect-ratio:100/%(hero)s;object-fit:cover;border-radius:var(--r);background:var(--card);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));margin-bottom:var(--gap)}
 .card{background:var(--card);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border-radius:var(--r);margin-bottom:var(--gap);padding:clamp(24px,5vw,56px)}
 h1{font-weight:500;font-size:%(otsikko)spx;line-height:1.1;margin:0 0 6px}
@@ -144,8 +144,8 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
 </head>
 <body>
 ''' + video + '''<div class="wrap">
-  <p class="pagelabel">PRESSISIVU</p>
 ''' + hero + '''  <div class="card">
+    <p class="pagelabel">PRESSISIVU</p>
     <h1>''' + e(C.get('otsikko')) + '''</h1>
     <p class="meta">''' + e(C.get('meta')) + '''</p>
     <div class="actions">
