@@ -792,7 +792,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-10-master5b',
+  build: '2026-12-10-r2devswitch',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -821,6 +821,7 @@ var a = $('lobby-audio'),
   badge = $('live-badge'),
   blackout = $('blackout');
 var params = new URLSearchParams(location.search);
+if (params.has('r2dev')) CONFIG.file = CONFIG.file.replace('https://audio.pallosalama.fi/', 'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/');
 var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'fi'];
 var autoLang = /^zh\b/i.test(String(langs[0])) ? 'zh' : /^ja\b/i.test(String(langs[0])) ? 'ja' : /^ka\b/i.test(String(langs[0])) ? 'ka' : /^ne\b/i.test(String(langs[0])) ? 'ne' : 'fi';
 var allLangs = /\/haruman(\.html)?\/?$/.test(location.pathname);
