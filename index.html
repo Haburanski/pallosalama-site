@@ -322,7 +322,7 @@ setTimeout(function(){var v=document.getElementById('bgvid');if(v)show('video: p
 // V12.9 (20 Oct, hosting move): the MP3 lives in Cloudflare R2 (too big for page hosting). It is a different
 // address than the page, so the audio element asks for it with CORS (crossorigin) - without that, Web Audio
 // (Android Chrome, iPhone fade path) would play silence. The R2 bucket has a matching CORS rule.
-const CONFIG={rejoin:true,albumVideo:false,file:'https://audio.pallosalama.fi/Pallosalama_master5.mp3',fallbackFile:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec: if the music does not start or stalls for 8 s, the page switches to the fallback address by itself */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-10-fallback',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
+const CONFIG={rejoin:true,albumVideo:false,file:'https://audio.pallosalama.fi/Pallosalama_master5.mp3',fallbackFile:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec: if the music does not start or stalls for 8 s, the page switches to the fallback address by itself */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-10-harumanbtns',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
 if(!CONFIG.albumVideo)document.body.classList.add('no-album-video');
 const $=id=>document.getElementById(id);
 const a=$('lobby-audio'),btn=$('sound-toggle'),clock=$('clock'),label=$('clock-label'),message=$('lobby-message'),badge=$('live-badge'),blackout=$('blackout');
@@ -708,7 +708,19 @@ function rejoin(h){
 function rejoinSeek(){if(!rejoinPending||mode!=='ALBUM')return;rejoinPending=false;const target=Math.min(albumClockPos(activeHour),CONFIG.lobby+CONFIG.album-1);lastGoodAlbum=target;seek(target,'rejoin album');}
 if(rejoinOffer!==null){document.body.dataset.rejoin='true';try{document.documentElement.style.setProperty('--rejoin-font',getComputedStyle(btn).fontFamily);}catch(e){}}
 ($('rejoin-btn')||document.createElement('i')).addEventListener('click',()=>{if(rejoinEdit){/* 12 Nov (Harri): on the editing page a tap (not a drag) starts the album from its beginning, for testing */if(mode==='OFF'&&!window.__rejoinDragged){if(rejoinOffer!==null&&rejoinValid(rejoinOffer)){log('REJOIN_TEST','editing page: continue the test album');rejoin(rejoinOffer);}else{const h=now();log('REJOIN_TEST','editing page: album from the beginning (remembered, so a reload offers Jatka kuuntelua)');rememberAlbum(h);rejoin(h);}}return;}if(mode!=='OFF')return;if(rejoinOffer!==null&&rejoinValid(rejoinOffer))rejoin(rejoinOffer);else{document.body.dataset.rejoin='false';on();}});
-btn.addEventListener('click',()=>{if(mode==='OFF'){if(rejoinOffer!==null&&rejoinValid(rejoinOffer))rejoin(rejoinOffer);else on();}else if(held)resumeHeld('page button');else off();});
+btn.addEventListener('click',()=>{if(mode==='OFF'){const hh=Math.floor(now()/3600)*3600;if(rejoinOffer!==null&&rejoinValid(rejoinOffer))rejoin(rejoinOffer);else if(allLangs&&rejoinValid(hh))rejoin(hh);/* 10 Dec: /haruman lets you in mid-album, at the shared moment */else on();}else if(held)resumeHeld('page button');else off();});
+/* 10 Dec (Harri): /haruman test buttons — 'Palaa aulaan' (back to the lobby now, at the clock position) and 'Käynnistä albumi' (album from its beginning now). */
+if(allLangs){const box=document.createElement('div');box.id='hbtns';box.innerHTML='<button type="button" id="h-lobby">Palaa aulaan</button><button type="button" id="h-album">Käynnistä albumi</button>';document.body.appendChild(box);
+ const st=document.createElement('style');st.textContent='#hbtns{position:fixed;right:16px;bottom:16px;z-index:10050;display:-webkit-flex;display:flex;gap:8px}#hbtns button{font:500 13px Akt,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hbtns button:hover{background:rgba(255,255,255,.15)}';document.head.appendChild(st);
+ document.getElementById('h-album').addEventListener('click',()=>{const h=now();log('HARUMAN_ALBUM','album from the beginning now');
+  if(mode==='OFF'){rejoin(h);return;}
+  if(held)resumeHeld('haruman album');
+  returningToLobby=false;cancelFade();setOutputGain(0);volumeReady=false;initializing=false;initialSeekIssued=true;
+  mode='ALBUM';armedFor=h;activeHour=h;albumConfirmed=true;lastGoodAlbum=CONFIG.lobby;lastPosition=0;lastAdvanceAt=now();visual(true);seek(CONFIG.lobby,'rejoin album');play('haruman album');});
+ document.getElementById('h-lobby').addEventListener('click',()=>{log('HARUMAN_LOBBY','back to the lobby now');
+  if(mode==='OFF'){on();return;}
+  if(held)resumeHeld('haruman lobby');
+  if(mode==='ALBUM'){cancelFade();setOutputGain(0);enterLobby('haruman: back to the lobby');}});}
 // V12.9: share text + a quiet "Kopioitu" on the pressed button when the link was copied.
 const cleanUrl=()=>location.href.split(/[?#]/)[0];
 function copyText(txt){return new Promise((res,rej)=>{const fallback=()=>{try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand&&document.execCommand('copy');ta.remove();ok?res():rej();}catch(e){rej(e);}};if((navigator.clipboard&&navigator.clipboard.writeText))navigator.clipboard.writeText(txt).then(res,fallback);else fallback();});}

@@ -793,7 +793,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-10-fallback',
+  build: '2026-12-10-harumanbtns',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -2223,9 +2223,57 @@ if (rejoinOffer !== null) {
 });
 btn.addEventListener('click', function () {
   if (mode === 'OFF') {
-    if (rejoinOffer !== null && rejoinValid(rejoinOffer)) rejoin(rejoinOffer);else on();
+    var hh = Math.floor(now() / 3600) * 3600;
+    if (rejoinOffer !== null && rejoinValid(rejoinOffer)) rejoin(rejoinOffer);else if (allLangs && rejoinValid(hh)) rejoin(hh);else on();
   } else if (held) resumeHeld('page button');else off();
 });
+if (allLangs) {
+  var _box = document.createElement('div');
+  _box.id = 'hbtns';
+  _box.innerHTML = '<button type="button" id="h-lobby">Palaa aulaan</button><button type="button" id="h-album">Käynnistä albumi</button>';
+  document.body.appendChild(_box);
+  var st = document.createElement('style');
+  st.textContent = '#hbtns{position:fixed;right:16px;bottom:16px;z-index:10050;display:-webkit-flex;display:flex;gap:8px}#hbtns button{font:500 13px Akt,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hbtns button:hover{background:rgba(255,255,255,.15)}';
+  document.head.appendChild(st);
+  document.getElementById('h-album').addEventListener('click', function () {
+    var h = now();
+    log('HARUMAN_ALBUM', 'album from the beginning now');
+    if (mode === 'OFF') {
+      rejoin(h);
+      return;
+    }
+    if (held) resumeHeld('haruman album');
+    returningToLobby = false;
+    cancelFade();
+    setOutputGain(0);
+    volumeReady = false;
+    initializing = false;
+    initialSeekIssued = true;
+    mode = 'ALBUM';
+    armedFor = h;
+    activeHour = h;
+    albumConfirmed = true;
+    lastGoodAlbum = CONFIG.lobby;
+    lastPosition = 0;
+    lastAdvanceAt = now();
+    visual(true);
+    seek(CONFIG.lobby, 'rejoin album');
+    play('haruman album');
+  });
+  document.getElementById('h-lobby').addEventListener('click', function () {
+    log('HARUMAN_LOBBY', 'back to the lobby now');
+    if (mode === 'OFF') {
+      on();
+      return;
+    }
+    if (held) resumeHeld('haruman lobby');
+    if (mode === 'ALBUM') {
+      cancelFade();
+      setOutputGain(0);
+      enterLobby('haruman: back to the lobby');
+    }
+  });
+}
 var cleanUrl = function cleanUrl() {
   return location.href.split(/[?#]/)[0];
 };
