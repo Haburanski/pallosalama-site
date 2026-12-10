@@ -158,7 +158,7 @@ TRACKS.forEach(function(t){var li=document.createElement('li');var src=t.mp3||t.
  li.innerHTML='<span class="n">'+t.n+'</span><span class="nm">'+esc(t.name)+'</span><span class="dur">'+esc(t.dur||'')+'</span>'+(src?'<button class="tp" type="button" aria-label="Soita '+esc(t.name)+'" data-n="'+t.n+'"><svg viewBox="0 0 24 24"><path d="'+PLAY+'" fill="currentColor"/></svg></button>':'<span></span>')+(t.file?'<a class="dl" href="'+esc(t.file)+'" download>Lataa WAV</a>':'<span class="soon">Tulossa</span>');
  tl.appendChild(li);});
 if(ALBUM.file){var al=document.createElement('li');al.className='album';
- al.innerHTML='<span class="n"></span><span class="nm">'+esc(ALBUM.name)+'</span><span class="dur">'+esc(ALBUM.dur)+'</span><span></span><a class="dl" href="'+esc(ALBUM.file)+'" download>'+esc(ALBUM.label)+'</a>';tl.appendChild(al);}
+ al.innerHTML='<span class="n"></span><span class="nm">'+esc(ALBUM.name)+'</span><span class="dur">'+esc(ALBUM.dur)+'</span><span></span><a class="dl" href="'+esc(ALBUM.file)+'" download>'+esc(ALBUM.label)+'</a>';tl.insertBefore(al,tl.firstChild);}
 function track(n){for(var i=0;i<TRACKS.length;i++)if(TRACKS[i].n===n)return TRACKS[i];}
 function src(t){return t&&(t.mp3||t.file)}
 function icons(){document.getElementById('mainIcon').setAttribute('d',(cur===MAIN&&!player.paused)?PAUSE:PLAY);
