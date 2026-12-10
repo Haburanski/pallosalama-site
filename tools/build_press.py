@@ -90,6 +90,11 @@ h1{font-weight:500;font-size:%(otsikko)spx;line-height:1.1;margin:0 0 6px}
 .prog{height:3px;background:var(--line);margin-top:8px;width:min(320px,60vw);border-radius:2px;overflow:hidden}
 .prog i{display:block;height:100%%;width:0;background:var(--fg)}
 .text{max-width:760px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:0 0 36px}
+.gal:empty{display:none}
+.gal figure{margin:0;cursor:zoom-in}
+.gal img{display:block;width:100%%;aspect-ratio:16/10;object-fit:cover;border-radius:calc(var(--r)*.4);background:#1a1917}
+.gal figcaption{color:var(--mute);font-size:13px;margin-top:6px}
 .text p{margin:0 0 1em}
 .todo{border:1px dashed var(--line);border-radius:12px;color:var(--mute);padding:18px;font-size:15px}
 .work{display:block;margin:36px 0 0;padding:24px 28px;border:1px solid var(--line);border-radius:calc(var(--r)*.65);color:var(--fg);text-decoration:none}
@@ -141,6 +146,7 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
       <div class="now"><b>''' + e(main['name']) + '''</b><span id="mainState">Pallosalama · kappale ''' + str(main['n']) + '''</span><div class="prog"><i id="mainProg"></i></div></div>
       ''' + album_html + '''
     </div>
+    <div class="gal" id="gal"></div>
     <div class="text">''' + paras + '''</div>
     <a class="work" href="''' + e(link) + '''" target="_blank" rel="noopener">''' + (('<small>%s</small>' % e(C['teosOts'])) if C.get('teosOts') else '') + '<b>' + e(C.get('teosTeksti')) + '''</b></a>
   </div>
@@ -171,6 +177,9 @@ var ml=document.getElementById('media');
 MEDIA.forEach(function(m,i){var li=document.createElement('li');
  li.innerHTML='<span class="n">'+(i+1)+'</span>'+(m.thumb||(m.file&&/[.](jpe?g|png|webp|gif)$/i.test(m.file))?'<img class="th'+(m.file?' zoom':'')+'" data-i="'+i+'" src="'+esc(m.thumb||m.file)+'" alt="Avaa '+esc(m.name)+'" tabindex="'+(m.file?0:-1)+'">':'<span class="th"></span>')+'<span class="nm">'+esc(m.name)+'<span>'+esc(m.type)+'</span></span>'+(m.file?'<a class="dl" href="'+esc(m.file)+'" download>Lataa</a>':'<span class="soon">Tulossa</span>');
  ml.appendChild(li);});
+var gal=document.getElementById('gal');
+MEDIA.forEach(function(m,i){if(!m.file||!/[.](jpe?g|png|webp|gif)$/i.test(m.file))return;var f=document.createElement('figure');f.setAttribute('data-i',i);f.tabIndex=0;
+ f.innerHTML='<img src="'+esc(m.file)+'" alt="'+esc(m.name)+'"><figcaption>'+esc(m.name)+'</figcaption>';gal.appendChild(f);});
 var lb=document.getElementById('lb'),lbbody=document.getElementById('lbbody');
 function openLb(i){var m=MEDIA[i];if(!m||!m.file)return;lbbody.textContent='';
  if(/[.]pdf$/i.test(m.file)){var f=document.createElement('iframe');f.src=m.file;f.title=m.name;lbbody.appendChild(f);}
@@ -179,6 +188,8 @@ function openLb(i){var m=MEDIA[i];if(!m||!m.file)return;lbbody.textContent='';
 function closeLb(){lb.hidden=true;lbbody.textContent='';document.body.style.overflow='';}
 ml.addEventListener('click',function(e){var t=e.target.closest('.th.zoom');if(t)openLb(+t.getAttribute('data-i'));});
 ml.addEventListener('keydown',function(e){var t=e.target.closest('.th.zoom');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(+t.getAttribute('data-i'));}});
+gal.addEventListener('click',function(e){var f=e.target.closest('figure');if(f)openLb(+f.getAttribute('data-i'));});
+gal.addEventListener('keydown',function(e){var f=e.target.closest('figure');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(+f.getAttribute('data-i'));}});
 document.getElementById('lbx').addEventListener('click',closeLb);
 lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbbody)closeLb();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!lb.hidden)closeLb();});

@@ -36,6 +36,11 @@ h1{font-weight:500;font-size:39px;line-height:1.1;margin:0 0 6px}
 .prog{height:3px;background:var(--line);margin-top:8px;width:min(320px,60vw);border-radius:2px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--fg)}
 .text{max-width:760px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:0 0 36px}
+.gal:empty{display:none}
+.gal figure{margin:0;cursor:zoom-in}
+.gal img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:calc(var(--r)*.4);background:#1a1917}
+.gal figcaption{color:var(--mute);font-size:13px;margin-top:6px}
 .text p{margin:0 0 1em}
 .todo{border:1px dashed var(--line);border-radius:12px;color:var(--mute);padding:18px;font-size:15px}
 .work{display:block;margin:36px 0 0;padding:24px 28px;border:1px solid var(--line);border-radius:calc(var(--r)*.65);color:var(--fg);text-decoration:none}
@@ -96,6 +101,7 @@ if(document.body)build();else document.addEventListener('DOMContentLoaded',build
       <div class="now"><b>Keskipakoisvoima</b><span id="mainState">Pallosalama · kappale 3</span><div class="prog"><i id="mainProg"></i></div></div>
       <a class="btn" href="https://audio.pallosalama.fi/HKS%20Pallosalama%20koko%20levy%20MP3.mp3" download>Lataa koko albumi (MP3, 64 Mt)</a>
     </div>
+    <div class="gal" id="gal"></div>
     <div class="text"><p><b>MEDIATIEDOTE</b> · 15.12. · VAPAA JULKAISTAVAKSI</p><p><b>Levy, joka soi vain kerran tunnissa – Harri Kalevi Sippolan Pallosalama ei ole suoratoistopalveluissa</b></p><p><b>Porilaismuusikko Harri Kalevi Sippola (Magyar Posse, Kuusumun Profeetta) julkaisi esikoissoololevynsä Pallosalama tavalla, jota ei voi kuunnella milloin vain. Levy soi pallosalama.fi-sivustolla aina tasan tasatunnilla, 34 minuuttia kerrallaan. Kesken ei voi liittyä, eikä levyä voi kelata, sekoittaa tai kuunnella Spotifysta.</b></p><p><b>FFO:</b> Brian Eno, Arvo Pärt, Coil</p><p>Kuulija saapuu sivustolle kuin konserttisalin aulaan. Ennen tasatuntia soi instrumentaalinen odotusmusiikki, ja sivu näyttää vain, montako minuuttia teoksen alkuun on.</p><p>”Halusin, että teos soi omassa ajassaan ja sen formaatti tukee rauhallista kuuntelukokemusta. Kerran tunnissa soiva teos luo kuulijalle sopivasti odotusta ja jännitettä.” – Harri Kalevi Sippola</p><p><b>Mikrosekunnin räpsähdys</b></p><p>Sippola oli tehnyt vuosia mietiskelevää, harmonista ambientia, mutta koki sen liian anonyymiksi. Kolme vuotta sitten hän päätti lisätä musiikkiin laulun ja kirjoittaa sanat itse, vaikka ei ollut koskaan aiemmin sanoittanut.</p><p>Alku oli työläs, kunnes eräänä hetkenä tuli mikrosekunnin mittainen oivallus – kuin pallosalama. Siitä hetkestä syntyi ensimmäinen kappale, Pallosalama, ja koko levy sai nimensä. Kuuden kappaleen sanoitukset käsittelevät liikettä ja vuorovaikutusta: oman itsen ja ympäröivän maailman rajapintoja.</p><p><b>Kuusi säveltä</b></p><p>Koko levy on tehty vain kuudella sävelellä: F, G, A#, C, D ja D#. Pallosalama-skaala ei ole molli eikä duuri, joten se kulkee katkeamattomana kiertona.</p><p>”Tiivistämällä ainekset kuuteen nuottiin tekoprosessi fokusoituu ja levylle syntyy oma väri... jos haluaa soittaa jazzia tai bluesia, niin käyttää niitä skaaloja. Tällä skaalalla tulee pallosalamaa.” – HKS</p><p>Sippola sävelsi, sanoitti, lauloi ja tuotti levyn itse studiossaan maaseudulla Siikaisissa, pohjois-Satakunnassa. Levyn masteroi Tyko Tuulivaara.</p><p><b>Seuraavaksi</b></p><p>Sippola on käytettävissä keikoille kesäkuusta syyskuuhun 2027, kestoltaan 30–120 minuuttia. Festivaalien lisäksi hän soittaa mielellään takapihoilla, ladoissa ja hylätyissä teollisuusrakennuksissa. Pallosalamasta on tulossa myös rajattu CD-painos keväällä 2027.</p></div>
     <a class="work" href="https://pallosalama.fi" target="_blank" rel="noopener"><b>Linkki  itse teokseen (pallosalama.fi, aukeaa uuteen ikkunaan)</b></a>
   </div>
@@ -126,6 +132,9 @@ var ml=document.getElementById('media');
 MEDIA.forEach(function(m,i){var li=document.createElement('li');
  li.innerHTML='<span class="n">'+(i+1)+'</span>'+(m.thumb||(m.file&&/[.](jpe?g|png|webp|gif)$/i.test(m.file))?'<img class="th'+(m.file?' zoom':'')+'" data-i="'+i+'" src="'+esc(m.thumb||m.file)+'" alt="Avaa '+esc(m.name)+'" tabindex="'+(m.file?0:-1)+'">':'<span class="th"></span>')+'<span class="nm">'+esc(m.name)+'<span>'+esc(m.type)+'</span></span>'+(m.file?'<a class="dl" href="'+esc(m.file)+'" download>Lataa</a>':'<span class="soon">Tulossa</span>');
  ml.appendChild(li);});
+var gal=document.getElementById('gal');
+MEDIA.forEach(function(m,i){if(!m.file||!/[.](jpe?g|png|webp|gif)$/i.test(m.file))return;var f=document.createElement('figure');f.setAttribute('data-i',i);f.tabIndex=0;
+ f.innerHTML='<img src="'+esc(m.file)+'" alt="'+esc(m.name)+'"><figcaption>'+esc(m.name)+'</figcaption>';gal.appendChild(f);});
 var lb=document.getElementById('lb'),lbbody=document.getElementById('lbbody');
 function openLb(i){var m=MEDIA[i];if(!m||!m.file)return;lbbody.textContent='';
  if(/[.]pdf$/i.test(m.file)){var f=document.createElement('iframe');f.src=m.file;f.title=m.name;lbbody.appendChild(f);}
@@ -134,6 +143,8 @@ function openLb(i){var m=MEDIA[i];if(!m||!m.file)return;lbbody.textContent='';
 function closeLb(){lb.hidden=true;lbbody.textContent='';document.body.style.overflow='';}
 ml.addEventListener('click',function(e){var t=e.target.closest('.th.zoom');if(t)openLb(+t.getAttribute('data-i'));});
 ml.addEventListener('keydown',function(e){var t=e.target.closest('.th.zoom');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(+t.getAttribute('data-i'));}});
+gal.addEventListener('click',function(e){var f=e.target.closest('figure');if(f)openLb(+f.getAttribute('data-i'));});
+gal.addEventListener('keydown',function(e){var f=e.target.closest('figure');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(+f.getAttribute('data-i'));}});
 document.getElementById('lbx').addEventListener('click',closeLb);
 lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbbody)closeLb();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!lb.hidden)closeLb();});
