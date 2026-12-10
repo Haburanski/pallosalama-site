@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-10-harumanscrub',
+  build: '2026-12-10-musiikkijasanat',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -1143,7 +1143,7 @@ function applyTexts() {
     copy: 'Kopioi linkki',
     copied: 'Kopioitu',
     duration: 'Kesto 34 minuuttia',
-    music: 'Sanat ja musiikki',
+    music: 'Musiikki ja sanat',
     mastering: 'Masterointi',
     design: 'Visuaalinen suunnittelu',
     shareText: ''
