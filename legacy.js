@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-10-lyricsweekendready',
+  build: '2026-12-10-harumanscrub',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -2275,6 +2275,49 @@ if (allLangs) {
       enterLobby('haruman: back to the lobby');
     }
   });
+  var _sc = document.createElement('div');
+  _sc.id = 'hscrub';
+  _sc.innerHTML = '<button type="button" data-d="-10">−10 s</button><input type="range" min="0" max="' + CONFIG.album + '" step="0.1" value="0"><button type="button" data-d="10">+10 s</button><span id="hstime">0:00</span>';
+  document.body.appendChild(_sc);
+  var st2 = document.createElement('style');
+  st2.textContent = '#hscrub{position:fixed;left:16px;right:16px;bottom:64px;z-index:10050;display:none;-webkit-align-items:center;align-items:center;gap:10px;font:500 13px Akt,system-ui,sans-serif;color:#fff}body[data-album="true"] #hscrub{display:-webkit-flex;display:flex}#hscrub input{-webkit-flex:1;flex:1;accent-color:#fff}#hscrub button{font:inherit;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:6px 12px;cursor:pointer}#hstime{min-width:96px;text-align:right;font-variant-numeric:tabular-nums}';
+  document.head.appendChild(st2);
+  var rg = _sc.querySelector('input'),
+    tl = document.getElementById('hstime');
+  var dragging = false;
+  var fmt = function fmt(x) {
+    x = Math.max(0, x);
+    return Math.floor(x / 60) + ':' + ('0' + Math.floor(x % 60)).slice(-2) + '.' + Math.floor(x % 1 * 10);
+  };
+  var goTo = function goTo(x) {
+    if (mode !== 'ALBUM') return;
+    x = Math.max(0, Math.min(CONFIG.album - 1, x));
+    var pos = CONFIG.lobby + x;
+    lastGoodAlbum = pos;
+    lastAdvanceAt = now();
+    log('HARUMAN_SCRUB', "album ".concat(fmt(x)));
+    seek(pos, 'haruman scrub');
+    if (a.paused) play('haruman scrub');
+  };
+  rg.addEventListener('input', function () {
+    dragging = true;
+    tl.textContent = fmt(+rg.value) + ' / ' + fmt(CONFIG.album);
+  });
+  rg.addEventListener('change', function () {
+    dragging = false;
+    goTo(+rg.value);
+  });
+  _sc.querySelectorAll('button').forEach(function (b) {
+    return b.addEventListener('click', function () {
+      return goTo(a.currentTime - CONFIG.lobby + Number(b.dataset.d));
+    });
+  });
+  setInterval(function () {
+    if (mode !== 'ALBUM' || dragging) return;
+    var x = a.currentTime - CONFIG.lobby;
+    rg.value = x;
+    tl.textContent = fmt(x) + ' / ' + fmt(CONFIG.album);
+  }, 200);
 }
 var cleanUrl = function cleanUrl() {
   return location.href.split(/[?#]/)[0];
