@@ -793,7 +793,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-10-harumanbtns',
+  build: '2026-12-10-lyricssmall',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
