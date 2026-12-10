@@ -34,7 +34,7 @@ hero = ''
 if T.get('heroNakyy'):
     hf = C.get('hero', {}).get('file')
     hero = ('  <img class="hero" src="%s" alt="">\n' % e(hf)) if hf else '  <div class="hero" aria-hidden="true"></div>\n'
-video = ('<video class="bgv" src="/media/background.mp4" poster="/media/background_poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>\n'
+video = ('<div class="bgw" aria-hidden="true"><video class="bgv" src="/media/background.mp4" poster="/media/background_poster.jpg" autoplay loop muted playsinline></video></div>\n'
          if T.get('video') else '')
 media = [{'name': m.get('nimi', ''), 'type': m.get('tyyppi', ''), 'file': m.get('file', ''), 'thumb': m.get('thumb', '')} for m in C.get('media', [])]
 def fileinfo(path, fallback):
@@ -72,7 +72,10 @@ page = '''<!doctype html>
 ''' + fonts + ''':root{--fg:#fff7e7;--mute:#a59f92;--line:rgba(255,247,231,.14);--card:%(cardbg)s;--blur:%(blur)spx;--r:%(r)spx;--gap:%(gap)spx}
 html,body{margin:0;background:#000;color:var(--fg)}
 body{font-family:'Akt',system-ui,sans-serif;font-size:%(teksti)spx;line-height:1.6;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
-.bgv{position:fixed;top:0;left:0;width:100%%;height:100%%;object-fit:%(sov)s;opacity:%(vkirk).2f;z-index:0;pointer-events:none}
+.bgw{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;display:flex;justify-content:center;z-index:0;pointer-events:none;opacity:%(vkirk).2f}
+/* same size as on pallosalama.fi: desktop = full height, 44vw wide, soft side edges; phone (<=760px) = full width, 700px tall from -50px, soft bottom */
+.bgv{height:100%%;width:44vw;object-fit:cover;object-position:50%% 30%%;display:block;-webkit-mask-image:linear-gradient(to right,transparent,#000 18%%,#000 82%%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%%,#000 82%%,transparent)}
+@media (max-width:760px){.bgw{top:-50px;height:700px}.bgv{width:100%%;object-position:50%% 0;-webkit-mask-image:linear-gradient(to bottom,#000 78%%,transparent);mask-image:linear-gradient(to bottom,#000 78%%,transparent)}}
 .wrap{position:relative;z-index:1;max-width:%(leveys)spx;margin:0 auto;padding:28px 0 64px}
 .hero{display:block;width:100%%;aspect-ratio:100/%(hero)s;object-fit:cover;border-radius:var(--r);background:var(--card);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));margin-bottom:var(--gap)}
 .card{background:var(--card);-webkit-backdrop-filter:blur(var(--blur));backdrop-filter:blur(var(--blur));border-radius:var(--r);margin-bottom:var(--gap);padding:clamp(24px,5vw,56px)}
@@ -115,6 +118,8 @@ h2{font-weight:500;font-size:%(h3)spx;margin:0 0 14px}
 .list .dl:hover{border-color:var(--mute)}
 .list .soon{color:var(--mute);font-size:.85em;white-space:nowrap}
 .tracks li{grid-template-columns:36px minmax(0,1fr) auto auto auto}
+.tracks li.album .nm{font-weight:500}
+.tracks li.album>span:nth-child(4){width:36px}
 .tracks .dur{color:var(--mute);font-variant-numeric:tabular-nums;font-size:.92em}
 .intro{color:var(--mute);margin:0 0 18px;font-size:%(lista)spx}
 .intro p{margin:0 0 .5em}
@@ -144,7 +149,6 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
     <div class="actions">
       <button class="play" id="mainPlay" type="button" aria-label="Soita ''' + e(main['name']) + '''"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mainIcon" d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
       <div class="now"><b>''' + e(main['name']) + '''</b><span id="mainState">Pallosalama · kappale ''' + str(main['n']) + '''</span><div class="prog"><i id="mainProg"></i></div></div>
-      ''' + album_html + '''
     </div>
     <div class="gal" id="gal"></div>
     <div class="text">''' + paras + '''</div>
@@ -159,7 +163,7 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
     <ul class="list" id="media"></ul>
   </div>
   <div class="card">
-    <h2>Kappaleet</h2>
+    <h2>Ladattavat äänitiedostot</h2>
     ''' + (('<div class="intro">%s</div>' % intro) if intro else '') + '''
     <ul class="list tracks" id="tracks"></ul>
   </div>
@@ -171,6 +175,7 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
 var MEDIA=''' + j(media) + ''';
 var TRACKS=''' + j(tracks) + ''';
 var MAIN=''' + str(main['n']) + ''';
+var ALBUM=''' + j({'file': ALB.get('file', ''), 'name': ALB.get('nimi') or 'Pallosalama – koko levy', 'dur': ALB.get('kesto') or '33:29', 'label': ALB.get('napin_teksti') or 'Lataa MP3'}) + ''';
 var PLAY='M7 4.5v15l13-7.5z',PAUSE='M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var ml=document.getElementById('media');
@@ -197,6 +202,8 @@ var tl=document.getElementById('tracks'),player=document.getElementById('player'
 TRACKS.forEach(function(t){var li=document.createElement('li');var src=t.mp3||t.file;
  li.innerHTML='<span class="n">'+t.n+'</span><span class="nm">'+esc(t.name)+'</span><span class="dur">'+esc(t.dur||'')+'</span>'+(src?'<button class="tp" type="button" aria-label="Soita '+esc(t.name)+'" data-n="'+t.n+'"><svg viewBox="0 0 24 24"><path d="'+PLAY+'" fill="currentColor"/></svg></button>':'<span></span>')+(t.file?'<a class="dl" href="'+esc(t.file)+'" download>Lataa WAV</a>':'<span class="soon">Tulossa</span>');
  tl.appendChild(li);});
+if(ALBUM.file){var al=document.createElement('li');al.className='album';
+ al.innerHTML='<span class="n"></span><span class="nm">'+esc(ALBUM.name)+'</span><span class="dur">'+esc(ALBUM.dur)+'</span><span></span><a class="dl" href="'+esc(ALBUM.file)+'" download>'+esc(ALBUM.label)+'</a>';tl.appendChild(al);}
 function track(n){for(var i=0;i<TRACKS.length;i++)if(TRACKS[i].n===n)return TRACKS[i];}
 function src(t){return t&&(t.mp3||t.file)}
 function icons(){document.getElementById('mainIcon').setAttribute('d',(cur===MAIN&&!player.paused)?PAUSE:PLAY);
