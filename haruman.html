@@ -323,11 +323,11 @@ setTimeout(function(){var v=document.getElementById('bgvid');if(v)show('video: p
 // V12.9 (20 Oct, hosting move): the MP3 lives in Cloudflare R2 (too big for page hosting). It is a different
 // address than the page, so the audio element asks for it with CORS (crossorigin) - without that, Web Audio
 // (Android Chrome, iPhone fade path) would play silence. The R2 bucket has a matching CORS rule.
-const CONFIG={rejoin:true,albumVideo:false,file:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec TEMPORARY: audio.pallosalama.fi stalls on mid-file ranges; back to audio.pallosalama.fi once fixed */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-10-r2devtemp',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
+const CONFIG={rejoin:true,albumVideo:false,file:'https://audio.pallosalama.fi/Pallosalama_master5.mp3',fallbackFile:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec: if the music does not start or stalls for 8 s, the page switches to the fallback address by itself */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-10-fallback',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
 if(!CONFIG.albumVideo)document.body.classList.add('no-album-video');
 const $=id=>document.getElementById(id);
 const a=$('lobby-audio'),btn=$('sound-toggle'),clock=$('clock'),label=$('clock-label'),message=$('lobby-message'),badge=$('live-badge'),blackout=$('blackout');
-const params=new URLSearchParams(location.search);/* 10 Dec: ?r2dev = load the MP3 straight from R2's own address (no Cloudflare cache in between), for testing */if(params.has('r2dev'))CONFIG.file=CONFIG.file.replace('https://audio.pallosalama.fi/','https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/');
+const params=new URLSearchParams(location.search);/* 10 Dec: ?r2dev = start from the fallback address (R2's own) */if(params.has('r2dev')){const f=CONFIG.file;CONFIG.file=CONFIG.fallbackFile;CONFIG.fallbackFile=f;}
 // V12.9: only the sound button follows the phone's language: Finnish if any of the phone's languages is Finnish
 // (or Finland region), otherwise English. Everything else on the page stays in Finnish.
 const langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'fi'];
@@ -523,6 +523,15 @@ const session=new Date().toISOString();
 function snapshot(){return `hidden=${document.hidden} mode=${mode} pos=${a.currentTime.toFixed(2)} paused=${a.paused} ready=${a.readyState} network=${a.networkState} error=${(a.error&&a.error.code)||'none'}`;}
 function log(type,info=''){history.push(`${new Date().toISOString()} | ${type} | ${info} | ${snapshot()}`);history=history.slice(-3000);try{localStorage.setItem(key,JSON.stringify(history));}catch(e){}if(panel){panel.querySelector('pre').textContent=history.slice(-45).join('\n');panel.querySelector('#v12status').textContent=`${history.length} saved events`;}}
 let lastBogusEnded=-1e9;let seekIssuedAt=0,lastSeekLatency=0,seekCorrections=0,lastStuckPlay=0;
+/* 10 Dec (Harri): automatic fallback address. audio.pallosalama.fi once stalled on every mid-file request (Cloudflare cache) and the page stayed silent.
+   Now: if the music has not started, or stops loading, for 8 s, the page switches once to CONFIG.fallbackFile and carries on (lobby: clock position + fade;
+   album: from where the listener was, 2 s back, with a fade). */
+let usedFallback=false,fallbackAlbumTarget=null;
+function useFallback(why){if(usedFallback||!CONFIG.fallbackFile||mode==='OFF')return;usedFallback=true;log('AUDIO_FALLBACK',`${why} -> ${CONFIG.fallbackFile}`);
+ cancelFade();setOutputGain(0);volumeReady=false;
+ if(mode==='ALBUM'){fallbackAlbumTarget=Math.max(CONFIG.lobby,Math.min(CONFIG.lobby+CONFIG.album-1,lastGoodAlbum-CONFIG.backstep));}else{fallbackAlbumTarget=null;returningToLobby=false;initializing=true;initialSeekIssued=false;enteredAt=now();}
+ lastAdvanceAt=now();a.src=CONFIG.fallbackFile;a.load();play('fallback address');}
+function fallbackAlbumSeek(){if(fallbackAlbumTarget===null||mode!=='ALBUM')return;const tg=fallbackAlbumTarget;fallbackAlbumTarget=null;lastGoodAlbum=tg;seek(tg,'rejoin album');}
 function seek(pos,why){seekingPurpose=why;seekUntil=now()+5;seekIssuedAt=now();try{a.currentTime=pos;log('SEEK_SET',`${why} target=${pos.toFixed(3)}`);}catch(e){log('SEEK_ERROR',`${why}: ${e}`);}}
 function play(why){try{const p=a.play();log('PLAY_REQUEST',why);p&&p.then(()=>log('PLAY_RESOLVED',why)).catch(e=>log('PLAY_REJECTED',`${why}: ${e}`));}catch(e){log('PLAY_ERROR',String(e));}}
 // V12.8: lobby position is measured against the hour this session is armed for.
@@ -605,6 +614,7 @@ function lobbyDriftCorrection(t){
 }
 function recover(reason){
  if(recovering||mode==='OFF')return;
+ if(!usedFallback&&CONFIG.fallbackFile){useFallback('recovery: '+reason);return;}/* 10 Dec: first try the other address */
  returningToLobby=false;recovering=true;
  const epoch=++recoveryEpoch,wasAlbum=mode==='ALBUM';
  const fixedResume=Math.max(CONFIG.lobby,Math.min(CONFIG.lobby+CONFIG.album-1,lastGoodAlbum-CONFIG.backstep));
@@ -741,6 +751,7 @@ function tick(){const t=now();rearmIfHourPassed('tick');
   if(initializing){startLobbySeek('metadata-ready lobby alignment');confirmLobbySeek();}
   // V12.8 watchdog (observed on iPhone 17.6 / Chrome iOS): a seek on a paused element can wait
   // forever for data. If stuck >6 s, ask the element to play so the browser fetches data.
+  if(!usedFallback&&CONFIG.fallbackFile&&mode!=='OFF'&&!held){if(initializing&&!initialSeekIssued&&a.readyState<1&&t-enteredAt>8)useFallback('no answer from the audio address');else if(initializing&&initialSeekIssued&&a.readyState<3&&t-seekIssuedAt>8)useFallback('start position did not load');else if(!initializing&&!a.paused&&a.readyState<3&&t-lastAdvanceAt>8)useFallback('playback stalled');}
   if(initializing&&initialSeekIssued&&a.seeking&&a.paused&&t-seekIssuedAt>6&&t-lastStuckPlay>6){lastStuckPlay=t;log('SEEK_STUCK_PAUSED',`waited=${(t-seekIssuedAt).toFixed(1)}s ready=${a.readyState}`);play('stuck seek: start playback so media loads');}
   /* 1 Nov: start stuck paused (e.g. after a bogus 'ended' in an in-app browser) -> ask the element to play again. */
   if(initializing&&a.paused&&!held&&!a.seeking&&t-enteredAt>6&&t-lastStuckPlay>6){lastStuckPlay=t;log('INIT_STUCK_PAUSED',`ready=${a.readyState} pos=${a.currentTime.toFixed(2)}`);play('start stuck paused: play again');}
@@ -774,7 +785,7 @@ function tick(){const t=now();rearmIfHourPassed('tick');
 a.addEventListener('timeupdate',()=>{if(mode==='ALBUM'&&!a.seeking&&!recovering&&!a.paused&&a.currentTime>=CONFIG.lobby+CONFIG.album-0.8&&a.currentTime<CONFIG.lobby+CONFIG.album+1){log('ALBUM_END_EARLY',`pos=${a.currentTime.toFixed(2)} hidden=${document.hidden}`);completeAlbum();}});
 ['loadstart','loadedmetadata','canplay','playing','pause','waiting','stalled','suspend','seeking','seeked','ended','error'].forEach(ev=>a.addEventListener(ev,()=>{
  log('PLAYER_'+ev.toUpperCase());
- if(ev==='loadedmetadata'){startLobbySeek('loadedmetadata');rejoinSeek();}
+ if(ev==='loadedmetadata'){startLobbySeek('loadedmetadata');rejoinSeek();fallbackAlbumSeek();}
  // V12.8: verify/measure the finished seek BEFORE confirmLobbySeek may issue a correction seek.
  if(ev==='seeked'&&seekingPurpose==='rejoin album'){requestFade(CONFIG.fadeIn,0.05,'rejoin');lastAdvanceAt=now();}if(ev==='seeked'){lastSeekLatency=now()-seekIssuedAt;log('SEEK_VERIFIED',`${seekingPurpose} pos=${a.currentTime.toFixed(2)} latency=${lastSeekLatency.toFixed(2)}s`);if(seekingPurpose==='lobby drift correction')log('LOBBY_DRIFT_CORRECTED',`residual=${(a.currentTime-lobbyTarget(now())).toFixed(2)}`);seekingPurpose='';lastAdvanceAt=now();lastPosition=a.currentTime;}
  if(ev==='seeked'&&mode==='LOBBY'&&initializing)confirmLobbySeek();
