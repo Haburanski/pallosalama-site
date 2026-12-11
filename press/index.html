@@ -60,7 +60,7 @@ h2{font-weight:500;font-size:22px;margin:0 0 14px}
 .list .n{color:var(--mute);font-variant-numeric:tabular-nums}
 .list .th{width:64px;height:48px;border-radius:6px;object-fit:cover;background:#1a1917;display:block}
 .list .nm{min-width:0;overflow-wrap:anywhere}
-.list .nm span{display:block;color:var(--mute);font-size:.85em}
+.list .nm span:not(.nmt){display:block;color:var(--mute);font-size:.85em}
 .list .dl{color:var(--fg);font-size:.92em;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px;white-space:nowrap}
 .list .dl:hover{border-color:var(--mute)}
 .list .soon{color:var(--mute);font-size:.85em;white-space:nowrap}
@@ -100,31 +100,31 @@ if(document.body)build();else document.addEventListener('DOMContentLoaded',build
 <div class="bgw" aria-hidden="true"><video class="bgv" src="/media/background.mp4" poster="/media/background_poster.jpg" autoplay loop muted playsinline></video></div>
 <div class="wrap">
   <div class="card">
-    <p class="pagelabel">PRESSISIVU</p>
-    <h1>Harri Kalevi Sippola: Pallosalama</h1>
-    <p class="meta">6 kappaletta · 34 min · 2026</p>
+    <p class="pagelabel" data-k="label">PRESSISIVU</p>
+    <h1 data-k="title">Harri Kalevi Sippola: Pallosalama</h1>
+    <p class="meta" data-k="meta">6 kappaletta · 34 min · 2026</p>
     <div class="actions">
       <button class="play" id="mainPlay" type="button" aria-label="Soita Keskipakoisvoima"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mainIcon" d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
-      <div class="now"><b>Keskipakoisvoima</b><span id="mainState">Pallosalama · kappale 3</span><div class="prog"><i id="mainProg"></i></div></div>
+      <div class="now"><b data-k="now_name">Keskipakoisvoima</b><span id="mainState" data-k="now_sub">Pallosalama · kappale 3</span><div class="prog"><i id="mainProg"></i></div></div>
     </div>
     <div class="gal" id="gal"></div>
-    <div class="text"><p><b>MEDIATIEDOTE</b> · 15.12. · VAPAA JULKAISTAVAKSI</p><p><b>Levy, joka soi vain kerran tunnissa – Harri Kalevi Sippolan Pallosalama ei ole suoratoistopalveluissa</b></p><p><b>Porilaismuusikko Harri Kalevi Sippola (Magyar Posse, Kuusumun Profeetta) julkaisi esikoissoololevynsä Pallosalama tavalla, jota ei voi kuunnella milloin vain. Levy soi pallosalama.fi-sivustolla aina tasan tasatunnilla, 34 minuuttia kerrallaan. Kesken ei voi liittyä, eikä levyä voi kelata, sekoittaa tai kuunnella Spotifysta.</b></p><p><b>FFO:</b> Brian Eno, Arvo Pärt, Coil</p><p>Kuulija saapuu sivustolle kuin konserttisalin aulaan. Ennen tasatuntia soi instrumentaalinen odotusmusiikki, ja sivu näyttää vain, montako minuuttia teoksen alkuun on.</p><p>”Halusin, että teos soi omassa ajassaan ja sen formaatti tukee rauhallista kuuntelukokemusta. Kerran tunnissa soiva teos luo kuulijalle sopivasti odotusta ja jännitettä.” – Harri Kalevi Sippola</p><p><b>Mikrosekunnin räpsähdys</b></p><p>Sippola oli tehnyt vuosia mietiskelevää, harmonista ambientia, mutta koki sen liian anonyymiksi. Kolme vuotta sitten hän päätti lisätä musiikkiin laulun ja kirjoittaa sanat itse, vaikka ei ollut koskaan aiemmin sanoittanut.</p><p>Alku oli työläs, kunnes eräänä hetkenä tuli mikrosekunnin mittainen oivallus – kuin pallosalama. Siitä hetkestä syntyi ensimmäinen kappale, Pallosalama, ja koko levy sai nimensä. Kuuden kappaleen sanoitukset käsittelevät liikettä ja vuorovaikutusta: oman itsen ja ympäröivän maailman rajapintoja.</p><p><b>Kuusi säveltä</b></p><p>Koko levy on tehty vain kuudella sävelellä: F, G, A#, C, D ja D#. Pallosalama-skaala ei ole molli eikä duuri, joten se kulkee katkeamattomana kiertona.</p><p>”Tiivistämällä ainekset kuuteen nuottiin tekoprosessi fokusoituu ja levylle syntyy oma väri... jos haluaa soittaa jazzia tai bluesia, niin käyttää niitä skaaloja. Tällä skaalalla tulee pallosalamaa.” – HKS</p><p>Sippola sävelsi, sanoitti, lauloi ja tuotti levyn itse studiossaan maaseudulla Siikaisissa, pohjois-Satakunnassa. Levyn masteroi Tyko Tuulivaara.</p><p><b>Seuraavaksi</b></p><p>Sippola on käytettävissä keikoille kesäkuusta syyskuuhun 2027, kestoltaan 30–120 minuuttia. Festivaalien lisäksi hän soittaa mielellään takapihoilla, ladoissa ja hylätyissä teollisuusrakennuksissa. Pallosalamasta on tulossa myös rajattu CD-painos keväällä 2027.</p></div>
-    <a class="work" href="https://pallosalama.fi" target="_blank" rel="noopener"><b>Linkki  itse teokseen (pallosalama.fi, aukeaa uuteen ikkunaan)</b></a>
+    <div class="text" data-k="tiedote"><p><b>MEDIATIEDOTE</b> · 15.12. · VAPAA JULKAISTAVAKSI</p><p><b>Levy, joka soi vain kerran tunnissa – Harri Kalevi Sippolan Pallosalama ei ole suoratoistopalveluissa</b></p><p><b>Porilaismuusikko Harri Kalevi Sippola (Magyar Posse, Kuusumun Profeetta) julkaisi esikoissoololevynsä Pallosalama tavalla, jota ei voi kuunnella milloin vain. Levy soi pallosalama.fi-sivustolla aina tasan tasatunnilla, 34 minuuttia kerrallaan. Kesken ei voi liittyä, eikä levyä voi kelata, sekoittaa tai kuunnella Spotifysta.</b></p><p><b>FFO:</b> Brian Eno, Arvo Pärt, Coil</p><p>Kuulija saapuu sivustolle kuin konserttisalin aulaan. Ennen tasatuntia soi instrumentaalinen odotusmusiikki, ja sivu näyttää vain, montako minuuttia teoksen alkuun on.</p><p>”Halusin, että teos soi omassa ajassaan ja sen formaatti tukee rauhallista kuuntelukokemusta. Kerran tunnissa soiva teos luo kuulijalle sopivasti odotusta ja jännitettä.” – Harri Kalevi Sippola</p><p><b>Mikrosekunnin räpsähdys</b></p><p>Sippola oli tehnyt vuosia mietiskelevää, harmonista ambientia, mutta koki sen liian anonyymiksi. Kolme vuotta sitten hän päätti lisätä musiikkiin laulun ja kirjoittaa sanat itse, vaikka ei ollut koskaan aiemmin sanoittanut.</p><p>Alku oli työläs, kunnes eräänä hetkenä tuli mikrosekunnin mittainen oivallus – kuin pallosalama. Siitä hetkestä syntyi ensimmäinen kappale, Pallosalama, ja koko levy sai nimensä. Kuuden kappaleen sanoitukset käsittelevät liikettä ja vuorovaikutusta: oman itsen ja ympäröivän maailman rajapintoja.</p><p><b>Kuusi säveltä</b></p><p>Koko levy on tehty vain kuudella sävelellä: F, G, A#, C, D ja D#. Pallosalama-skaala ei ole molli eikä duuri, joten se kulkee katkeamattomana kiertona.</p><p>”Tiivistämällä ainekset kuuteen nuottiin tekoprosessi fokusoituu ja levylle syntyy oma väri... jos haluaa soittaa jazzia tai bluesia, niin käyttää niitä skaaloja. Tällä skaalalla tulee pallosalamaa.” – HKS</p><p>Sippola sävelsi, sanoitti, lauloi ja tuotti levyn itse studiossaan maaseudulla Siikaisissa, pohjois-Satakunnassa. Levyn masteroi Tyko Tuulivaara.</p><p><b>Seuraavaksi</b></p><p>Sippola on käytettävissä keikoille kesäkuusta syyskuuhun 2027, kestoltaan 30–120 minuuttia. Festivaalien lisäksi hän soittaa mielellään takapihoilla, ladoissa ja hylätyissä teollisuusrakennuksissa. Pallosalamasta on tulossa myös rajattu CD-painos keväällä 2027.</p></div>
+    <a class="work" href="https://pallosalama.fi" target="_blank" rel="noopener"><b data-k="work_text">Linkki  itse teokseen (pallosalama.fi, aukeaa uuteen ikkunaan)</b></a>
   </div>
   <div class="card contact">
-    <h2>Yhteystiedot</h2>
-    <p>Harri Kalevi Sippola<br><a href="mailto:harri@pallosalama.fi">harri@pallosalama.fi</a><br>Instagram <a href="https://www.instagram.com/harriksippola/" target="_blank" rel="noopener">@harriksippola</a><br><a href="tel:+358405758123">+358 40 575 8123</a></p>
+    <h2 data-k="h_contact">Yhteystiedot</h2>
+    <p data-k="contact">Harri Kalevi Sippola<br><a href="mailto:harri@pallosalama.fi">harri@pallosalama.fi</a><br>Instagram <a href="https://www.instagram.com/harriksippola/" target="_blank" rel="noopener">@harriksippola</a><br><a href="tel:+358405758123">+358 40 575 8123</a></p>
   </div>
   <div class="card">
-    <h2>Kuvat ja dokumentit</h2>
+    <h2 data-k="h_media">Kuvat ja dokumentit</h2>
     <ul class="list" id="media"></ul>
   </div>
   <div class="card">
-    <h2>Ladattavat äänitiedostot</h2>
-    <div class="intro"><p>Yksittäiset singlet saatavilla radiota, podcasteja ja lisensointia varten.</p><p>Itse teoksessa kappaleet on miksattu yhteen.</p></div>
+    <h2 data-k="h_audio">Ladattavat äänitiedostot</h2>
+    <div class="intro" data-k="intro"><p>Yksittäiset singlet saatavilla radiota, podcasteja ja lisensointia varten.</p><p>Itse teoksessa kappaleet on miksattu yhteen.</p></div>
     <ul class="list tracks" id="tracks"></ul>
   </div>
-  <footer>© Harri Kalevi Sippola 2026</footer>
+  <footer data-k="footer">© Harri Kalevi Sippola 2026</footer>
 </div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Esikatselu"><button class="lbx" id="lbx" type="button" aria-label="Sulje">×</button><div id="lbbody"></div><div class="lbbar"><span class="lbname" id="lbname"></span><a id="lbdl" href="#" download>Lataa</a></div></div>
 <audio id="player" preload="none"></audio>
@@ -137,11 +137,11 @@ var PLAY='M7 4.5v15l13-7.5z',PAUSE='M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var ml=document.getElementById('media');
 MEDIA.forEach(function(m,i){var li=document.createElement('li');
- li.innerHTML='<span class="n">'+(i+1)+'</span>'+(m.thumb||(m.file&&/[.](jpe?g|png|webp|gif)$/i.test(m.file))?'<img class="th'+(m.file?' zoom':'')+'" data-i="'+i+'" src="'+esc(m.thumb||m.file)+'" alt="Avaa '+esc(m.name)+'" tabindex="'+(m.file?0:-1)+'">':'<span class="th"></span>')+'<span class="nm">'+esc(m.name)+'<span>'+esc(m.type)+'</span></span>'+(m.file?'<a class="dl" href="'+esc(m.file)+'" download>Lataa</a>':'<span class="soon">Tulossa</span>');
+ li.innerHTML='<span class="n">'+(i+1)+'</span>'+(m.thumb||(m.file&&/[.](jpe?g|png|webp|gif)$/i.test(m.file))?'<img class="th'+(m.file?' zoom':'')+'" data-i="'+i+'" src="'+esc(m.thumb||m.file)+'" alt="Avaa '+esc(m.name)+'" tabindex="'+(m.file?0:-1)+'">':'<span class="th"></span>')+'<span class="nm"><span class="nmt" data-k="media_'+i+'">'+esc(m.name)+'</span><span>'+esc(m.type)+'</span></span>'+(m.file?'<a class="dl" href="'+esc(m.file)+'" download data-k="dl_label">Lataa</a>':'<span class="soon">Tulossa</span>');
  ml.appendChild(li);});
 var gal=document.getElementById('gal');
 MEDIA.forEach(function(m,i){if(!m.file||!/[.](jpe?g|png|webp|gif)$/i.test(m.file))return;var f=document.createElement('figure');f.setAttribute('data-i',i);f.tabIndex=0;
- f.innerHTML='<img src="'+esc(m.file)+'" alt="'+esc(m.name)+'"><figcaption>'+esc(m.name)+'</figcaption>';gal.appendChild(f);});
+ f.innerHTML='<img src="'+esc(m.file)+'" alt="'+esc(m.name)+'"><figcaption data-k="media_'+i+'">'+esc(m.name)+'</figcaption>';gal.appendChild(f);});
 var lb=document.getElementById('lb'),lbbody=document.getElementById('lbbody');
 function openLb(i){var m=MEDIA[i];if(!m||!m.file)return;lbbody.textContent='';
  if(/[.]pdf$/i.test(m.file)){var f=document.createElement('iframe');f.src=m.file;f.title=m.name;lbbody.appendChild(f);}
@@ -157,10 +157,10 @@ lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbbody)clos
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!lb.hidden)closeLb();});
 var tl=document.getElementById('tracks'),player=document.getElementById('player'),cur=null;
 TRACKS.forEach(function(t){var li=document.createElement('li');var src=t.mp3||t.file;
- li.innerHTML='<span class="n">'+t.n+'</span><span class="nm">'+esc(t.name)+'</span><span class="dur">'+esc(t.dur||'')+'</span>'+(src?'<button class="tp" type="button" aria-label="Soita '+esc(t.name)+'" data-n="'+t.n+'"><svg viewBox="0 0 24 24"><path d="'+PLAY+'" fill="currentColor"/></svg></button>':'<span></span>')+(t.file?'<a class="dl" href="'+esc(t.file)+'" download>Lataa WAV</a>':'<span class="soon">Tulossa</span>');
+ li.innerHTML='<span class="n">'+t.n+'</span><span class="nm" data-k="track_'+t.n+'">'+esc(t.name)+'</span><span class="dur">'+esc(t.dur||'')+'</span>'+(src?'<button class="tp" type="button" aria-label="Soita '+esc(t.name)+'" data-n="'+t.n+'"><svg viewBox="0 0 24 24"><path d="'+PLAY+'" fill="currentColor"/></svg></button>':'<span></span>')+(t.file?'<a class="dl" href="'+esc(t.file)+'" download data-k="wav_label">Lataa WAV</a>':'<span class="soon">Tulossa</span>');
  tl.appendChild(li);});
 if(ALBUM.file){var al=document.createElement('li');al.className='album';
- al.innerHTML='<span class="n"></span><span class="nm">'+esc(ALBUM.name)+'</span><span class="dur">'+esc(ALBUM.dur)+'</span><span></span><a class="dl" href="'+esc(ALBUM.file)+'" download>'+esc(ALBUM.label)+'</a>';tl.insertBefore(al,tl.firstChild);}
+ al.innerHTML='<span class="n"></span><span class="nm" data-k="album_name">'+esc(ALBUM.name)+'</span><span class="dur">'+esc(ALBUM.dur)+'</span><span></span><a class="dl" href="'+esc(ALBUM.file)+'" download data-k="album_label">'+esc(ALBUM.label)+'</a>';tl.insertBefore(al,tl.firstChild);}
 function track(n){for(var i=0;i<TRACKS.length;i++)if(TRACKS[i].n===n)return TRACKS[i];}
 function src(t){return t&&(t.mp3||t.file)}
 function icons(){document.getElementById('mainIcon').setAttribute('d',(cur===MAIN&&!player.paused)?PAUSE:PLAY);
@@ -173,6 +173,11 @@ mainBtn.addEventListener('click',function(){toggle(MAIN);});
 tl.addEventListener('click',function(e){var b=e.target.closest('.tp');if(b)toggle(+b.getAttribute('data-n'));});
 player.addEventListener('play',icons);player.addEventListener('pause',icons);player.addEventListener('ended',icons);
 player.addEventListener('timeupdate',function(){if(cur===MAIN&&player.duration)document.getElementById('mainProg').style.width=(100*player.currentTime/player.duration)+'%';});
+var TXT={},RICH=["tiedote", "contact", "intro"];
+function applyTexts(T){[].slice.call(document.querySelectorAll('[data-k]')).forEach(function(el){var k=el.getAttribute('data-k');if(!(k in T))return;
+ if(RICH.indexOf(k)>=0)el.innerHTML=T[k];else el.textContent=T[k];});
+ MEDIA.forEach(function(m,i){if(('media_'+i) in T)m.name=T['media_'+i];});}
+applyTexts(TXT);
 </script>
 </body>
 </html>

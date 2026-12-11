@@ -1,8 +1,14 @@
 # Builds press/index.html from press/content.json (the content saved in Harri's "Pressisivun editori" artifact).
 # Keeps the page's password lock script and the self-hosted Akt @font-face block from the current press/index.html.
-# Usage: python3 tools/build_press.py
+# Usage: python3 tools/build_press.py            -> press/index.html (live page)
+#        python3 tools/build_press.py --edit DIR -> DIR/index.html + assets: the same page with every text editable,
+#                                                  for the "Pressisivu – tekstit" artifact (texts saved in its db doc press/tekstit)
+# press/texts.json (from that artifact) overrides any text on the page by key (data-k); rich keys keep simple HTML.
 # media[].file / kappaleet[].file / kappaleet[].mp3 are paths under /press/ filled in by Claude when files are added.
-import json, re, html, os
+import json, re, html, os, sys, shutil
+from html.parser import HTMLParser
+EDIT = '--edit' in sys.argv
+OUT = sys.argv[sys.argv.index('--edit') + 1] if EDIT else None
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 P = os.path.join(root, 'press', 'index.html')
 old = open(P, encoding='utf-8').read()
@@ -11,6 +17,29 @@ fonts = ''.join(re.findall(r"@font-face\{font-family:'Akt'[^}]*\}\n", old))
 assert lock and fonts.count('@font-face') >= 3
 C = json.load(open(os.path.join(root, 'press', 'content.json'), encoding='utf-8'))
 T = C['tyyli']
+TXJ = os.path.join(root, 'press', 'texts.json')
+TX = json.load(open(TXJ, encoding='utf-8')) if os.path.exists(TXJ) else {}
+RICH = ['tiedote', 'contact', 'intro']
+class _San(HTMLParser):
+    OK = {'p', 'br', 'b', 'strong', 'i', 'em', 'a'}
+    def __init__(s):
+        super().__init__(convert_charrefs=True); s.o = []
+    def handle_starttag(s, t, a):
+        if t == 'div': t = 'p'
+        if t not in s.OK: return
+        if t == 'a':
+            h = dict(a).get('href') or ''
+            if not re.match(r'^(https://|mailto:|tel:)', h): return
+            ext = ' target="_blank" rel="noopener"' if h.startswith('https://') else ''
+            s.o.append('<a href="%s"%s>' % (html.escape(h, quote=True), ext)); return
+        s.o.append('<%s>' % t)
+    def handle_endtag(s, t):
+        if t == 'div': t = 'p'
+        if t in s.OK and t != 'br': s.o.append('</%s>' % t)
+    def handle_data(s, d): s.o.append(html.escape(d, quote=False))
+def sanitize(h):
+    x = _San(); x.feed(str(h or '')); x.close(); return ''.join(x.o)
+TXS = {k: (sanitize(v) if k in RICH else str(v)) for k, v in TX.items() if isinstance(v, str)}
 e = lambda s: html.escape(str(s or ''), quote=True)
 def inline(s):
     s = e(s)
@@ -57,6 +86,8 @@ intro = ''.join('<p>%s</p>' % inline(x.strip()).replace('\n', '<br>') for x in r
 ALB = TA.get('albumi', {})
 album_html = ('<a class="btn" href="%s" download>%s</a>' % (e(ALB['file']), e(ALB.get('label') or 'Lataa koko albumi (MP3)'))) if ALB.get('file') else ''
 j = lambda o: json.dumps(o, ensure_ascii=False).replace('<', '\\u003c')
+if EDIT:
+    for t in tracks: t['mp3'] = ''
 main = tracks[(C.get('paa') or 1) - 1] if tracks else {'name': '', 'n': 1}
 page = '''<!doctype html>
 <html lang="fi">
@@ -114,7 +145,7 @@ h2{font-weight:500;font-size:%(h3)spx;margin:0 0 14px}
 .list .n{color:var(--mute);font-variant-numeric:tabular-nums}
 .list .th{width:64px;height:48px;border-radius:6px;object-fit:cover;background:#1a1917;display:block}
 .list .nm{min-width:0;overflow-wrap:anywhere}
-.list .nm span{display:block;color:var(--mute);font-size:.85em}
+.list .nm span:not(.nmt){display:block;color:var(--mute);font-size:.85em}
 .list .dl{color:var(--fg);font-size:.92em;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px;white-space:nowrap}
 .list .dl:hover{border-color:var(--mute)}
 .list .soon{color:var(--mute);font-size:.85em;white-space:nowrap}
@@ -145,31 +176,31 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
 <body>
 ''' + video + '''<div class="wrap">
 ''' + hero + '''  <div class="card">
-    <p class="pagelabel">PRESSISIVU</p>
-    <h1>''' + e(C.get('otsikko')) + '''</h1>
-    <p class="meta">''' + e(C.get('meta')) + '''</p>
+    <p class="pagelabel" data-k="label">PRESSISIVU</p>
+    <h1 data-k="title">''' + e(C.get('otsikko')) + '''</h1>
+    <p class="meta" data-k="meta">''' + e(C.get('meta')) + '''</p>
     <div class="actions">
       <button class="play" id="mainPlay" type="button" aria-label="Soita ''' + e(main['name']) + '''"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mainIcon" d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
-      <div class="now"><b>''' + e(main['name']) + '''</b><span id="mainState">Pallosalama · kappale ''' + str(main['n']) + '''</span><div class="prog"><i id="mainProg"></i></div></div>
+      <div class="now"><b data-k="now_name">''' + e(main['name']) + '''</b><span id="mainState" data-k="now_sub">Pallosalama · kappale ''' + str(main['n']) + '''</span><div class="prog"><i id="mainProg"></i></div></div>
     </div>
     <div class="gal" id="gal"></div>
-    <div class="text">''' + paras + '''</div>
-    <a class="work" href="''' + e(link) + '''" target="_blank" rel="noopener">''' + (('<small>%s</small>' % e(C['teosOts'])) if C.get('teosOts') else '') + '<b>' + e(C.get('teosTeksti')) + '''</b></a>
+    <div class="text" data-k="tiedote">''' + paras + '''</div>
+    <a class="work" href="''' + e(link) + '''" target="_blank" rel="noopener">''' + (('<small data-k="work_small">%s</small>' % e(C['teosOts'])) if (C.get('teosOts') or TXS.get('work_small') or EDIT) else '') + '<b data-k="work_text">' + e(C.get('teosTeksti')) + '''</b></a>
   </div>
   <div class="card contact">
-    <h2>Yhteystiedot</h2>
-    <p>''' + contact(C.get('yhteys')) + '''</p>
+    <h2 data-k="h_contact">Yhteystiedot</h2>
+    <p data-k="contact">''' + contact(C.get('yhteys')) + '''</p>
   </div>
   <div class="card">
-    <h2>Kuvat ja dokumentit</h2>
+    <h2 data-k="h_media">Kuvat ja dokumentit</h2>
     <ul class="list" id="media"></ul>
   </div>
   <div class="card">
-    <h2>Ladattavat äänitiedostot</h2>
-    ''' + (('<div class="intro">%s</div>' % intro) if intro else '') + '''
+    <h2 data-k="h_audio">Ladattavat äänitiedostot</h2>
+    ''' + (('<div class="intro" data-k="intro">%s</div>' % intro) if (intro or TXS.get('intro') or EDIT) else '') + '''
     <ul class="list tracks" id="tracks"></ul>
   </div>
-  <footer>© Harri Kalevi Sippola 2026</footer>
+  <footer data-k="footer">© Harri Kalevi Sippola 2026</footer>
 </div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Esikatselu"><button class="lbx" id="lbx" type="button" aria-label="Sulje">×</button><div id="lbbody"></div><div class="lbbar"><span class="lbname" id="lbname"></span><a id="lbdl" href="#" download>Lataa</a></div></div>
 <audio id="player" preload="none"></audio>
@@ -182,11 +213,11 @@ var PLAY='M7 4.5v15l13-7.5z',PAUSE='M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var ml=document.getElementById('media');
 MEDIA.forEach(function(m,i){var li=document.createElement('li');
- li.innerHTML='<span class="n">'+(i+1)+'</span>'+(m.thumb||(m.file&&/[.](jpe?g|png|webp|gif)$/i.test(m.file))?'<img class="th'+(m.file?' zoom':'')+'" data-i="'+i+'" src="'+esc(m.thumb||m.file)+'" alt="Avaa '+esc(m.name)+'" tabindex="'+(m.file?0:-1)+'">':'<span class="th"></span>')+'<span class="nm">'+esc(m.name)+'<span>'+esc(m.type)+'</span></span>'+(m.file?'<a class="dl" href="'+esc(m.file)+'" download>Lataa</a>':'<span class="soon">Tulossa</span>');
+ li.innerHTML='<span class="n">'+(i+1)+'</span>'+(m.thumb||(m.file&&/[.](jpe?g|png|webp|gif)$/i.test(m.file))?'<img class="th'+(m.file?' zoom':'')+'" data-i="'+i+'" src="'+esc(m.thumb||m.file)+'" alt="Avaa '+esc(m.name)+'" tabindex="'+(m.file?0:-1)+'">':'<span class="th"></span>')+'<span class="nm"><span class="nmt" data-k="media_'+i+'">'+esc(m.name)+'</span><span>'+esc(m.type)+'</span></span>'+(m.file?'<a class="dl" href="'+esc(m.file)+'" download data-k="dl_label">Lataa</a>':'<span class="soon">Tulossa</span>');
  ml.appendChild(li);});
 var gal=document.getElementById('gal');
 MEDIA.forEach(function(m,i){if(!m.file||!/[.](jpe?g|png|webp|gif)$/i.test(m.file))return;var f=document.createElement('figure');f.setAttribute('data-i',i);f.tabIndex=0;
- f.innerHTML='<img src="'+esc(m.file)+'" alt="'+esc(m.name)+'"><figcaption>'+esc(m.name)+'</figcaption>';gal.appendChild(f);});
+ f.innerHTML='<img src="'+esc(m.file)+'" alt="'+esc(m.name)+'"><figcaption data-k="media_'+i+'">'+esc(m.name)+'</figcaption>';gal.appendChild(f);});
 var lb=document.getElementById('lb'),lbbody=document.getElementById('lbbody');
 function openLb(i){var m=MEDIA[i];if(!m||!m.file)return;lbbody.textContent='';
  if(/[.]pdf$/i.test(m.file)){var f=document.createElement('iframe');f.src=m.file;f.title=m.name;lbbody.appendChild(f);}
@@ -202,10 +233,10 @@ lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbbody)clos
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!lb.hidden)closeLb();});
 var tl=document.getElementById('tracks'),player=document.getElementById('player'),cur=null;
 TRACKS.forEach(function(t){var li=document.createElement('li');var src=t.mp3||t.file;
- li.innerHTML='<span class="n">'+t.n+'</span><span class="nm">'+esc(t.name)+'</span><span class="dur">'+esc(t.dur||'')+'</span>'+(src?'<button class="tp" type="button" aria-label="Soita '+esc(t.name)+'" data-n="'+t.n+'"><svg viewBox="0 0 24 24"><path d="'+PLAY+'" fill="currentColor"/></svg></button>':'<span></span>')+(t.file?'<a class="dl" href="'+esc(t.file)+'" download>Lataa WAV</a>':'<span class="soon">Tulossa</span>');
+ li.innerHTML='<span class="n">'+t.n+'</span><span class="nm" data-k="track_'+t.n+'">'+esc(t.name)+'</span><span class="dur">'+esc(t.dur||'')+'</span>'+(src?'<button class="tp" type="button" aria-label="Soita '+esc(t.name)+'" data-n="'+t.n+'"><svg viewBox="0 0 24 24"><path d="'+PLAY+'" fill="currentColor"/></svg></button>':'<span></span>')+(t.file?'<a class="dl" href="'+esc(t.file)+'" download data-k="wav_label">Lataa WAV</a>':'<span class="soon">Tulossa</span>');
  tl.appendChild(li);});
 if(ALBUM.file){var al=document.createElement('li');al.className='album';
- al.innerHTML='<span class="n"></span><span class="nm">'+esc(ALBUM.name)+'</span><span class="dur">'+esc(ALBUM.dur)+'</span><span></span><a class="dl" href="'+esc(ALBUM.file)+'" download>'+esc(ALBUM.label)+'</a>';tl.insertBefore(al,tl.firstChild);}
+ al.innerHTML='<span class="n"></span><span class="nm" data-k="album_name">'+esc(ALBUM.name)+'</span><span class="dur">'+esc(ALBUM.dur)+'</span><span></span><a class="dl" href="'+esc(ALBUM.file)+'" download data-k="album_label">'+esc(ALBUM.label)+'</a>';tl.insertBefore(al,tl.firstChild);}
 function track(n){for(var i=0;i<TRACKS.length;i++)if(TRACKS[i].n===n)return TRACKS[i];}
 function src(t){return t&&(t.mp3||t.file)}
 function icons(){document.getElementById('mainIcon').setAttribute('d',(cur===MAIN&&!player.paused)?PAUSE:PLAY);
@@ -218,9 +249,34 @@ mainBtn.addEventListener('click',function(){toggle(MAIN);});
 tl.addEventListener('click',function(e){var b=e.target.closest('.tp');if(b)toggle(+b.getAttribute('data-n'));});
 player.addEventListener('play',icons);player.addEventListener('pause',icons);player.addEventListener('ended',icons);
 player.addEventListener('timeupdate',function(){if(cur===MAIN&&player.duration)document.getElementById('mainProg').style.width=(100*player.currentTime/player.duration)+'%';});
+var TXT=''' + j(TXS) + ''',RICH=''' + j(RICH) + ''';
+function applyTexts(T){[].slice.call(document.querySelectorAll('[data-k]')).forEach(function(el){var k=el.getAttribute('data-k');if(!(k in T))return;
+ if(RICH.indexOf(k)>=0)el.innerHTML=T[k];else el.textContent=T[k];});
+ MEDIA.forEach(function(m,i){if(('media_'+i) in T)m.name=T['media_'+i];});}
+applyTexts(TXT);
 </script>
 </body>
 </html>
 '''
-open(P, 'w', encoding='utf-8').write(page)
-print('press/index.html written', len(page))
+if not EDIT:
+    open(P, 'w', encoding='utf-8').write(page)
+    print('press/index.html written', len(page))
+else:
+    # Editor copy: no lock, own copies of fonts/images/video, every [data-k] editable, texts saved to the artifact db (press/tekstit).
+    pg = page.replace(lock, '')
+    pg = re.sub(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>', '', pg)
+    pg = pg.replace('url(/press/fonts/', 'url(fonts/').replace('"/press/media/', '"media/').replace('"/media/', '"media/')
+    pg = pg.replace('<meta name="robots" content="noindex,nofollow">', '')
+    pg = pg.replace('<title>Pallosalama – press</title>', '<title>Pressisivu – tekstit</title>\n<meta name="claude:search" content="Muokattava versio Pallosalaman pressisivusta. Kaikkia sivun tekstejä voi muokata suoraan klikkaamalla; muutokset tallentuvat ja Claude julkaisee ne pallosalama.fi/press-sivulle. Musta sivu, taustalla orb-video, läpikuultavat laatikot.">')
+    ed = open(os.path.join(root, 'tools', 'press_edit.js'), encoding='utf-8').read()
+    pg = pg.replace('</body>', '<script>\n' + ed + '\n</script>\n</body>')
+    os.makedirs(os.path.join(OUT, 'fonts'), exist_ok=True); os.makedirs(os.path.join(OUT, 'media'), exist_ok=True)
+    for f in os.listdir(os.path.join(root, 'press', 'fonts')):
+        shutil.copy(os.path.join(root, 'press', 'fonts', f), os.path.join(OUT, 'fonts', f))
+    for f in ['background.mp4', 'background_poster.jpg']:
+        shutil.copy(os.path.join(root, 'media', f), os.path.join(OUT, 'media', f))
+    for f in os.listdir(os.path.join(root, 'press', 'media')):
+        if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
+            shutil.copy(os.path.join(root, 'press', 'media', f), os.path.join(OUT, 'media', f))
+    open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(pg)
+    print('editor written to', OUT, len(pg))
