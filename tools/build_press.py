@@ -65,7 +65,7 @@ if T.get('heroNakyy'):
     hero = ('  <img class="hero" src="%s" alt="">\n' % e(hf)) if hf else '  <div class="hero" aria-hidden="true"></div>\n'
 video = ('<div class="bgw" aria-hidden="true"><video class="bgv" src="/media/background.mp4" poster="/media/background_poster.jpg" autoplay loop muted playsinline></video></div>\n'
          if T.get('video') else '')
-media = [{'name': m.get('nimi', ''), 'type': m.get('tyyppi', ''), 'file': m.get('file', ''), 'thumb': m.get('thumb', '')} for m in C.get('media', [])]
+media = [{'name': m.get('nimi', ''), 'type': m.get('tyyppi', ''), 'file': m.get('file', ''), 'thumb': m.get('thumb', ''), 'preview': m.get('preview', '')} for m in C.get('media', [])]
 def fileinfo(path, fallback):
     # "JPG · 130 kt" / "PDF · 2,8 Mt" from the file in the repo; the editor's type word if the file is not there yet
     if not path: return fallback
@@ -164,6 +164,8 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
 .lb[hidden]{display:none}
 .lb img{max-width:100%%;max-height:calc(100vh - 140px);object-fit:contain;border-radius:8px;display:block}
 .lb iframe{width:min(900px,100%%);height:calc(100vh - 140px);border:0;border-radius:8px;background:#000}
+.lb .lbdoc{width:min(820px,100%%);max-height:calc(100vh - 140px);overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:8px;background:#fff}
+.lb .lbdoc img{width:100%%;max-height:none;border-radius:0}
 .lb .lbbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
 .lb .lbname{color:var(--fg);font-size:15px}
 .lb a,.lb button{color:var(--fg);background:none;border:1px solid var(--line);border-radius:8px;padding:7px 14px;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
@@ -220,7 +222,7 @@ MEDIA.forEach(function(m,i){if(!m.file||!/[.](jpe?g|png|webp|gif)$/i.test(m.file
  f.innerHTML='<img src="'+esc(m.file)+'" alt="'+esc(m.name)+'"><figcaption data-k="media_'+i+'">'+esc(m.name)+'</figcaption>';gal.appendChild(f);});
 var lb=document.getElementById('lb'),lbbody=document.getElementById('lbbody');
 function openLb(i){var m=MEDIA[i];if(!m||!m.file)return;lbbody.textContent='';
- if(/[.]pdf$/i.test(m.file)){var f=document.createElement('iframe');f.src=m.file;f.title=m.name;lbbody.appendChild(f);}
+ if(/[.]pdf$/i.test(m.file)&&m.preview){var sc=document.createElement('div');sc.className='lbdoc';var pim=document.createElement('img');pim.src=m.preview;pim.alt=m.name;sc.appendChild(pim);lbbody.appendChild(sc);}\n else if(/[.]pdf$/i.test(m.file)){var f=document.createElement('iframe');f.src=m.file;f.title=m.name;lbbody.appendChild(f);}
  else{var im=document.createElement('img');im.src=m.file;im.alt=m.name;lbbody.appendChild(im);}
  document.getElementById('lbname').textContent=m.name;document.getElementById('lbdl').href=m.file;lb.hidden=false;document.body.style.overflow='hidden';document.getElementById('lbx').focus();}
 function closeLb(){lb.hidden=true;lbbody.textContent='';document.body.style.overflow='';}
