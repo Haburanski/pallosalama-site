@@ -185,7 +185,7 @@ footer{color:var(--mute);font-size:%(ala)spx;text-align:center;margin-top:36px}
     </div>
     <div class="gal" id="gal"></div>
     <div class="text" data-k="tiedote">''' + paras + '''</div>
-    <a class="work" href="''' + e(link) + '''" target="_blank" rel="noopener">''' + (('<small data-k="work_small">%s</small>' % e(C['teosOts'])) if (C.get('teosOts') or TXS.get('work_small') or EDIT) else '') + '<b data-k="work_text">' + e(C.get('teosTeksti')) + '''</b></a>
+    <a class="work" href="''' + e(link) + '''" target="_blank" rel="noopener">''' + (('<small data-k="work_small">%s</small>' % e(C['teosOts'])) if (C.get('teosOts') or TXS.get('work_small')) else '') + '<b data-k="work_text">' + e(C.get('teosTeksti')) + '''</b></a>
   </div>
   <div class="card contact">
     <h2 data-k="h_contact">Yhteystiedot</h2>
