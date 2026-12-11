@@ -125,10 +125,10 @@ h1{font-weight:500;font-size:%(otsikko)spx;line-height:1.1;margin:0 0 6px}
 .prog{height:3px;background:var(--line);margin-top:8px;width:min(320px,60vw);border-radius:2px;overflow:hidden}
 .prog i{display:block;height:100%%;width:0;background:var(--fg)}
 .text{max-width:760px}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:0 0 36px}
+.gal{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 36px}
 .gal:empty{display:none}
 .gal figure{margin:0;cursor:zoom-in}
-.gal img{display:block;width:100%%;aspect-ratio:16/10;object-fit:cover;border-radius:calc(var(--r)*.4);background:#1a1917}
+.gal img{display:block;height:140px;width:auto;max-width:100%%;object-fit:contain;border-radius:calc(var(--r)*.4);background:#1a1917}
 .gal figcaption{color:var(--mute);font-size:13px;margin-top:6px}
 .text p{margin:0 0 1em}
 .todo{border:1px dashed var(--line);border-radius:12px;color:var(--mute);padding:18px;font-size:15px}
