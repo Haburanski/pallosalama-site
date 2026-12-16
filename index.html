@@ -325,7 +325,7 @@ setTimeout(function(){var v=document.getElementById('bgvid');if(v)show('video: p
 // V12.9 (20 Oct, hosting move): the MP3 lives in Cloudflare R2 (too big for page hosting). It is a different
 // address than the page, so the audio element asks for it with CORS (crossorigin) - without that, Web Audio
 // (Android Chrome, iPhone fade path) would play silence. The R2 bucket has a matching CORS rule.
-const CONFIG={lyricsMain:false,lyricsUntil:'2026-12-14T03:00:00+02:00',rejoin:true,albumVideo:false,file:'https://audio.pallosalama.fi/Pallosalama_master5.mp3',fallbackFile:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec: if the music does not start or stalls for 8 s, the page switches to the fallback address by itself */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-17-kolmaskerta',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
+const CONFIG={lyricsThird:false/* 17 Dec (Harri): third-listening lyrics on the main site; tried on /haruman first (true = on) */,lyricsMain:false,lyricsUntil:'2026-12-14T03:00:00+02:00',rejoin:true,albumVideo:false,file:'https://audio.pallosalama.fi/Pallosalama_master5.mp3',fallbackFile:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec: if the music does not start or stalls for 8 s, the page switches to the fallback address by itself */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-17-kolmasvainharuman',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
 if(!CONFIG.albumVideo)document.body.classList.add('no-album-video');
 const $=id=>document.getElementById(id);
 const a=$('lobby-audio'),btn=$('sound-toggle'),clock=$('clock'),label=$('clock-label'),message=$('lobby-message'),badge=$('live-badge'),blackout=$('blackout');
@@ -343,7 +343,7 @@ const allLangs=/\/haruman(\.html)?\/?$/.test(location.pathname);
 const LISTENS_KEY='pallosalama_listens',LMODE_KEY='pallosalama_lyrics_mode';
 function listens(){try{return Number(localStorage.getItem(LISTENS_KEY))||0;}catch(e){return 0;}}
 let hSim3=false;try{hSim3=allLangs&&localStorage.getItem('pallosalama_h_sim3')==='1';}catch(e){}
-function lyricsUnlocked(){return allLangs?hSim3:listens()>=2;}
+function lyricsUnlocked(){return allLangs?hSim3:(CONFIG.lyricsThird&&listens()>=2);}
 const LYX={fi:{title:'Näytä sanoitukset',music:'Musiikin mukana',all:'Näytä kaikki sanoitukset',hide:'Piilota sanoitukset',barMusic:'Sanoitukset musiikin mukana',note:'Teoksen soidessa voit halutessasi saada sanoitukset näkyviin.'},
  en:{title:'Show lyrics',music:'With the music',all:'Show all lyrics',hide:'Hide lyrics',barMusic:'Lyrics with the music',note:'While the piece plays, you can show the lyrics if you like.'},
  ja:{title:'歌詞を表示',music:'音楽に合わせて',all:'すべての歌詞を表示',hide:'歌詞を隠す',barMusic:'音楽に合わせて歌詞を表示',note:'作品の再生中、ご希望なら歌詞を表示できます。'},

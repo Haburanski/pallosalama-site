@@ -782,6 +782,7 @@ function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Sym
 function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 var CONFIG = {
+  lyricsThird: false,
   lyricsMain: false,
   lyricsUntil: '2026-12-14T03:00:00+02:00',
   rejoin: true,
@@ -795,7 +796,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-17-kolmaskerta',
+  build: '2026-12-17-kolmasvainharuman',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -846,7 +847,7 @@ try {
   hSim3 = allLangs && localStorage.getItem('pallosalama_h_sim3') === '1';
 } catch (e) {}
 function lyricsUnlocked() {
-  return allLangs ? hSim3 : listens() >= 2;
+  return allLangs ? hSim3 : CONFIG.lyricsThird && listens() >= 2;
 }
 var LYX = {
   fi: {
