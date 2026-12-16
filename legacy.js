@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-16-valikko3',
+  build: '2026-12-17-kolmaskerta',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -832,6 +832,75 @@ if (params.has('r2dev')) {
 var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'fi'];
 var autoLang = /^zh\b/i.test(String(langs[0])) ? 'zh' : /^ja\b/i.test(String(langs[0])) ? 'ja' : /^ka\b/i.test(String(langs[0])) ? 'ka' : /^ne\b/i.test(String(langs[0])) ? 'ne' : 'fi';
 var allLangs = /\/haruman(\.html)?\/?$/.test(location.pathname);
+var LISTENS_KEY = 'pallosalama_listens',
+  LMODE_KEY = 'pallosalama_lyrics_mode';
+function listens() {
+  try {
+    return Number(localStorage.getItem(LISTENS_KEY)) || 0;
+  } catch (e) {
+    return 0;
+  }
+}
+var hSim3 = false;
+try {
+  hSim3 = allLangs && localStorage.getItem('pallosalama_h_sim3') === '1';
+} catch (e) {}
+function lyricsUnlocked() {
+  return allLangs ? hSim3 : listens() >= 2;
+}
+var LYX = {
+  fi: {
+    title: 'Näytä sanoitukset',
+    music: 'Musiikin mukana',
+    all: 'Näytä kaikki sanoitukset',
+    hide: 'Piilota sanoitukset',
+    barMusic: 'Sanoitukset musiikin mukana',
+    note: 'Teoksen soidessa voit halutessasi saada sanoitukset näkyviin.'
+  },
+  en: {
+    title: 'Show lyrics',
+    music: 'With the music',
+    all: 'Show all lyrics',
+    hide: 'Hide lyrics',
+    barMusic: 'Lyrics with the music',
+    note: 'While the piece plays, you can show the lyrics if you like.'
+  },
+  ja: {
+    title: '歌詞を表示',
+    music: '音楽に合わせて',
+    all: 'すべての歌詞を表示',
+    hide: '歌詞を隠す',
+    barMusic: '音楽に合わせて歌詞を表示',
+    note: '作品の再生中、ご希望なら歌詞を表示できます。'
+  },
+  zh: {
+    title: '显示歌词',
+    music: '随音乐显示',
+    all: '显示全部歌词',
+    hide: '隐藏歌词',
+    barMusic: '随音乐显示歌词',
+    note: '作品播放时，你可以选择显示歌词。'
+  },
+  ka: {
+    title: 'ტექსტის ჩვენება',
+    music: 'მუსიკასთან ერთად',
+    all: 'მთელი ტექსტის ჩვენება',
+    hide: 'ტექსტის დამალვა',
+    barMusic: 'ტექსტი მუსიკასთან ერთად',
+    note: 'ნაწარმოების ჟღერისას შეგიძლია, თუ გსურს, ტექსტი გამოაჩინო.'
+  },
+  ne: {
+    title: 'गीतका शब्द देखाउनुहोस्',
+    music: 'सङ्गीतसँगै',
+    all: 'सबै शब्द देखाउनुहोस्',
+    hide: 'शब्द लुकाउनुहोस्',
+    barMusic: 'सङ्गीतसँगै शब्द',
+    note: 'रचना बजिरहँदा चाहनुहुन्छ भने गीतका शब्द देखाउन सक्नुहुन्छ।'
+  }
+};
+function lyx() {
+  return LYX[finnish ? 'fi' : japanese ? 'ja' : chinese ? 'zh' : georgian ? 'ka' : nepali ? 'ne' : 'en'];
+}
 var savedLang = null;
 try {
   savedLang = localStorage.getItem('pallosalama-lang');
@@ -955,7 +1024,7 @@ var noteTarget = null;
 var JOINED_NOTE = 'Voit sammuttaa laitteesi näytön.\nTeos alkaa ajallaan.';
 var JOINED_NOTE_EN = 'You can turn off your screen.\nThe piece will start on time.';
 function joinedText() {
-  return lx().joined;
+  return lyricsUnlocked() ? lyx().note : lx().joined;
 }
 var noteJoined = null,
   noteLift = 0;
@@ -1870,6 +1939,12 @@ function enterAlbum() {
 function completeAlbum() {
   if (mode !== 'ALBUM') return;
   completions++;
+  if (!testSwitch) {
+    try {
+      localStorage.setItem(LISTENS_KEY, String(listens() + 1));
+    } catch (e) {}
+    log('LISTENS', String(listens()));
+  }
   document.body.classList.remove('rejoined');
   forgetAlbum('album complete');
   log('ALBUM_COMPLETE', "pos=".concat(a.currentTime.toFixed(2)));
@@ -2290,7 +2365,7 @@ function hTick(t) {
 if (allLangs) {
   var _box = document.createElement('div');
   _box.id = 'hbtns';
-  _box.innerHTML = '<button type="button" id="h-lobby">Palaa aulaan</button><button type="button" id="h-album">Käynnistä albumi</button><button type="button" id="h-list">Sanalista</button>';
+  _box.innerHTML = '<button type="button" id="h-lobby">Palaa aulaan</button><button type="button" id="h-album">Käynnistä albumi</button><button type="button" id="h-list">Sanalista</button><button type="button" id="h-sim3">3. kerta</button>';
   document.body.appendChild(_box);
   var st = document.createElement('style');
   st.textContent = '#hbtns{position:fixed;right:16px;bottom:16px;z-index:10050;display:-webkit-flex;display:flex;gap:8px}#hbtns button{font:500 13px Akt,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hbtns button:hover{background:rgba(255,255,255,.15)}';
@@ -2331,6 +2406,26 @@ if (allLangs) {
     }
     hStartAlbum();
   });
+  {
+    var sb = document.getElementById('h-sim3');
+    var paint = function paint() {
+      sb.textContent = '3. kerta: ' + (hSim3 ? 'päällä' : 'pois');
+      sb.style.background = hSim3 ? '#fff' : '';
+      sb.style.color = hSim3 ? '#000' : '';
+    };
+    paint();
+    sb.addEventListener('click', function (e) {
+      e.stopPropagation();
+      hSim3 = !hSim3;
+      try {
+        localStorage.setItem('pallosalama_h_sim3', hSim3 ? '1' : '0');
+      } catch (e2) {}
+      if (window.__hlyReset) window.__hlyReset();
+      paint();
+      reserveNote();
+      log('HARUMAN_SIM3', hSim3 ? 'on: like a third listening' : 'off');
+    });
+  }
   document.getElementById('h-list').addEventListener('click', function (e) {
     e.stopPropagation();
     if (window.__hlyList) window.__hlyList();
@@ -2428,6 +2523,10 @@ function copied(b) {
     b.textContent = b.dataset.label;
   }, 2000);
 }
+($('lyrics-btn') || document.createElement('i')).addEventListener('click', function () {
+  if (window.__hlyMenu) window.__hlyMenu();
+  log('LYRICS_MENU', 'from the lobby');
+});
 ($('share-btn') || document.createElement('i')).addEventListener('click', function (e) {
   var b = e.currentTarget;
   if (navigator.share) navigator.share({
@@ -2703,6 +2802,19 @@ function tick() {
   }
   updateArrow();
   driveListenVideo();
+  {
+    var lb = $('lyrics-btn');
+    if (lb) {
+      var _show = mode === 'LOBBY' && !held && lyricsUnlocked();
+      var d = _show ? '' : 'none';
+      if (lb.style.display !== d) lb.style.display = d;
+      if (_show) {
+        var _tl = lyx().title;
+        var ll = $('lyrics-label');
+        if (ll.textContent !== _tl) ll.textContent = _tl;
+      }
+    }
+  }
   {
     var w = $('wait');
     var _on = mode === 'LOBBY' && !held;
@@ -2981,10 +3093,27 @@ if (params.has('debug') || reportMode) makePanel();
     }
   });
 }
-var lyricsOpen = function lyricsOpen() {
-  return allLangs || params.has('sanat') || CONFIG.lyricsMain && Date.now() < Date.parse(CONFIG.lyricsUntil);
+var lyricsWeekend = function lyricsWeekend() {
+  return CONFIG.lyricsMain && Date.now() < Date.parse(CONFIG.lyricsUntil);
 };
-if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
+var lyricsOpen = function lyricsOpen() {
+  return allLangs || params.has('sanat') || lyricsWeekend() || lyricsUnlocked();
+};
+function lyricsDefaultHidden() {
+  if (allLangs && !hSim3) return false;
+  if (!allLangs && (params.has('sanat') || lyricsWeekend())) return false;
+  var m = null;
+  try {
+    m = localStorage.getItem(LMODE_KEY);
+  } catch (e) {}
+  return m !== 'music';
+}
+function storeLyricsMode(m) {
+  try {
+    localStorage.setItem(LMODE_KEY, m);
+  } catch (e) {}
+}
+{
   var ly = document.createElement('div');
   ly.id = 'lyrics';
   ly.setAttribute('aria-hidden', 'true');
@@ -3009,18 +3138,18 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
     hlyMenuEl = null,
     hlyListEl = null,
     hlyAny = false,
-    hlyHidden = false;
-  if (allLangs) {
+    hlyHidden = lyricsDefaultHidden();
+  {
     var st3 = document.createElement('style');
-    st3.textContent = '#hlymenu,#hlylist{position:fixed;z-index:10070;font-family:Akt,system-ui,sans-serif;color:#fff;opacity:0;pointer-events:none;-webkit-transition:opacity .3s ease;transition:opacity .3s ease}#hlymenu.on,#hlylist.on{opacity:1;pointer-events:auto}#hlymenu{left:50%;top:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#000;border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:20px 22px;text-align:center;min-width:250px}#hlymenu h3{margin:0 0 14px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}#hlymenu button,#hlylist .hlyclose{display:block;width:100%;margin:8px 0 0;font:500 15px Akt,system-ui,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 16px;cursor:pointer}#hlymenu button.cur{background:#fff;color:#000}#hlylist{top:0;left:0;right:0;bottom:0;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-transition:opacity 1s ease;transition:opacity 1s ease}#hlylist .in{max-width:640px;margin:0 auto;padding:72px 24px 120px;text-align:center}#hlylist p{margin:0 0 .9em;font-size:18px;line-height:1.4}#hlylist h4{margin:2.4em 0 1.1em;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hlylist h4:first-child{margin-top:0}#hlylist .hbar{position:fixed;top:0;left:0;right:0;z-index:2;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;gap:8px;padding:12px;background:rgba(0,0,0,.92)}#hlylist .hbar button{display:inline-block;width:auto;margin:0;font:500 14px Akt,system-ui,sans-serif;color:#fff;background:#000;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hlylist .in{padding-top:96px}@media (max-width:760px){#hlylist .in{padding-top:150px}}#hlylist p{margin:0 0 .5em}#hlylist .sp{height:1.4em}#hlyed{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10080;background:#000;color:#fff;font-family:Akt,system-ui,sans-serif;display:none;-webkit-flex-direction:column;flex-direction:column}#hlyed.on{display:-webkit-flex;display:flex}#hlyed .bar{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.25);-webkit-align-items:center;align-items:center}#hlyed .bar button{font:500 14px Akt,system-ui,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hlyed .bar button.main{background:#25d366;border-color:#25d366;font-weight:700}#hlyed .help{width:100%;font-size:12px;color:#969696;line-height:1.4}#hlyed .st{font-size:13px;color:#969696}#hlyed .cols{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;min-height:0}#hlyed textarea{-webkit-flex:1;flex:1;min-width:0;background:#111;color:#fff;border:0;border-right:1px solid rgba(255,255,255,.25);padding:16px;font:15px/1.5 ui-monospace,Menlo,monospace;resize:none;outline:none}#hlyed .pv{-webkit-flex:1;flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px;text-align:center}#hlyed .pv p{margin:0 0 .5em;font-size:18px;line-height:1.4}#hlyed .pv h4{margin:0 0 1.1em;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hlyed .pv .sp{height:1.4em}@media (max-width:760px){#hlyed .cols{-webkit-flex-direction:column;flex-direction:column}#hlyed textarea{-webkit-flex:none;flex:none;height:42vh;border-right:0;border-bottom:1px solid rgba(255,255,255,.25)}}';
+    st3.textContent = '#hlymenu,#hlylist{position:fixed;z-index:10070;font-family:Akt,system-ui,sans-serif;color:#fff;opacity:0;pointer-events:none;-webkit-transition:opacity .3s ease;transition:opacity .3s ease}#hlymenu.on,#hlylist.on{opacity:1;pointer-events:auto}#hlymenu{left:50%;top:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#000;border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:20px 22px;text-align:center;min-width:250px}#hlymenu h3{margin:0 0 14px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}#hlymenu button,#hlylist .hlyclose{display:block;width:100%;margin:8px 0 0;font:500 15px Akt,system-ui,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 16px;cursor:pointer}#hlymenu button.cur{background:#fff;color:#000}#hlylist{top:0;left:0;right:0;bottom:0;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-transition:opacity 1s ease;transition:opacity 1s ease}#hlylist .in{max-width:640px;margin:0 auto;padding:72px 24px 120px;text-align:center}#hlylist p{margin:0 0 .9em;font-size:18px;line-height:1.4}#hlylist h4{margin:2.4em 0 1.1em;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hlylist h4:first-child{margin-top:0}#hlylist .hlyedit{display:none!important}#hlylist .hbar{-webkit-transition:opacity .5s ease;transition:opacity .5s ease;position:fixed;top:0;left:0;right:0;z-index:2;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center;gap:8px;padding:12px;background:rgba(0,0,0,.92)}#hlylist .hbar button{display:inline-block;width:auto;margin:0;font:500 14px Akt,system-ui,sans-serif;color:#fff;background:#000;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hlylist .in{padding-top:96px}@media (max-width:760px){#hlylist .in{padding-top:150px}}#hlylist p{margin:0 0 .5em}#hlylist .sp{height:1.4em}#hlyed{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10080;background:#000;color:#fff;font-family:Akt,system-ui,sans-serif;display:none;-webkit-flex-direction:column;flex-direction:column}#hlyed.on{display:-webkit-flex;display:flex}#hlyed .bar{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.25);-webkit-align-items:center;align-items:center}#hlyed .bar button{font:500 14px Akt,system-ui,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hlyed .bar button.main{background:#25d366;border-color:#25d366;font-weight:700}#hlyed .help{width:100%;font-size:12px;color:#969696;line-height:1.4}#hlyed .st{font-size:13px;color:#969696}#hlyed .cols{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;min-height:0}#hlyed textarea{-webkit-flex:1;flex:1;min-width:0;background:#111;color:#fff;border:0;border-right:1px solid rgba(255,255,255,.25);padding:16px;font:15px/1.5 ui-monospace,Menlo,monospace;resize:none;outline:none}#hlyed .pv{-webkit-flex:1;flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px;text-align:center}#hlyed .pv p{margin:0 0 .5em;font-size:18px;line-height:1.4}#hlyed .pv h4{margin:0 0 1.1em;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hlyed .pv .sp{height:1.4em}@media (max-width:760px){#hlyed .cols{-webkit-flex-direction:column;flex-direction:column}#hlyed textarea{-webkit-flex:none;flex:none;height:42vh;border-right:0;border-bottom:1px solid rgba(255,255,255,.25)}}';
     document.head.appendChild(st3);
     hlyMenuEl = document.createElement('div');
     hlyMenuEl.id = 'hlymenu';
-    hlyMenuEl.innerHTML = '<h3>Näytä sanoitukset</h3><button type="button" data-v="1">Musiikin mukana</button><button type="button" data-v="2">Näytä kaikki sanoitukset</button><button type="button" data-v="0">Piilota sanoitukset</button>';
+    hlyMenuEl.innerHTML = '<h3></h3><button type="button" data-v="1"></button><button type="button" data-v="2"></button><button type="button" data-v="0"></button>';
     document.body.appendChild(hlyMenuEl);
     hlyListEl = document.createElement('div');
     hlyListEl.id = 'hlylist';
-    hlyListEl.innerHTML = '<div class="hbar"><button type="button" class="hlyhide">Piilota sanoitukset</button><button type="button" class="hlyclose">Sanoitukset musiikin mukana</button><button type="button" class="hlyedit">Muokkaa</button></div><div class="in"></div>';
+    hlyListEl.innerHTML = '<div class="hbar"><button type="button" class="hlyhide">Piilota sanoitukset</button><button type="button" class="hlyclose">Sanoitukset musiikin mukana</button>' + (allLangs ? '<button type="button" class="hlyedit">Muokkaa</button>' : '') + '</div><div class="in"></div>';
     document.body.appendChild(hlyListEl);
     var DKEY = 'pallosalama_lyrics_list_draft';
     var siteList = null;
@@ -3071,163 +3200,177 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
         box.appendChild(e);
       });
     };
-    var ed = document.createElement('div');
-    ed.id = 'hlyed';
-    ed.innerHTML = '<div class="bar"><button type="button" class="main" data-a="send">Lähetä Claudelle</button><button type="button" data-a="reset">Palauta sivuston versio</button><button type="button" data-a="close">Valmis</button><span class="st"></span><div class="help"># rivin alussa = kappaleen nimi · tyhjä rivi = väli (useampi tyhjä rivi = isompi väli) · jokainen rivi = oma rivinsä listassa. Muutokset tallentuvat tähän selaimeen samalla kun kirjoitat.</div></div><div class="cols"><textarea spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="pv"></div></div>';
-    document.body.appendChild(ed);
-    var ta = ed.querySelector('textarea'),
-      pv = ed.querySelector('.pv'),
-      est = ed.querySelector('.st');
-    var edOpen = function edOpen() {
-      ta.value = listText();
-      render(pv, ta.value);
-      est.textContent = draft() ? 'Luonnos tässä selaimessa' : '';
-      ed.classList.add('on');
-      log('HARUMAN_LYRICS_EDITOR', 'open');
-    };
-    ta.addEventListener('input', function () {
-      render(pv, ta.value);
-      try {
-        localStorage.setItem(DKEY, ta.value);
-      } catch (e) {}
-      est.textContent = 'Tallennettu tähän selaimeen';
-    });
-    ed.addEventListener('click', function () {
-      var _ref = _asyncToGenerator(_regenerator().m(function _callee(e) {
-        var b, act, txt, name, _f2, url, ln, _t2, _t3;
-        return _regenerator().w(function (_context) {
-          while (1) switch (_context.p = _context.n) {
-            case 0:
-              e.stopPropagation();
-              b = e.target.closest && e.target.closest('button');
-              if (b) {
-                _context.n = 1;
-                break;
-              }
-              return _context.a(2);
-            case 1:
-              act = b.dataset.a;
-              if (!(act === 'close')) {
-                _context.n = 2;
-                break;
-              }
-              ed.classList.remove('on');
-              if (hlyList) fill();
-              return _context.a(2);
-            case 2:
-              if (!(act === 'reset')) {
-                _context.n = 4;
-                break;
-              }
-              if (confirm('Palautetaanko sivuston versio? Omat muutoksesi tässä selaimessa poistuvat.')) {
-                _context.n = 3;
-                break;
-              }
-              return _context.a(2);
-            case 3:
-              try {
-                localStorage.removeItem(DKEY);
-              } catch (e2) {}
-              ta.value = siteList || genList();
-              render(pv, ta.value);
-              est.textContent = 'Sivuston versio';
-              return _context.a(2);
-            case 4:
-              if (!(act === 'send')) {
-                _context.n = 14;
-                break;
-              }
-              txt = ta.value;
-              name = 'sanoituslista_' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
-              log('HARUMAN_LYRICS_SEND', txt.length + ' chars');
-              _context.p = 5;
-              _f2 = new File([txt], name, {
-                type: 'text/plain'
-              });
-              if (!(navigator.canShare && navigator.canShare({
-                files: [_f2]
-              }))) {
-                _context.n = 7;
-                break;
-              }
-              _context.n = 6;
-              return navigator.share({
-                files: [_f2],
-                title: 'Pallosalama sanoituslista'
-              });
-            case 6:
-              est.textContent = 'Jaettu.';
-              return _context.a(2);
-            case 7:
-              _context.n = 9;
-              break;
-            case 8:
-              _context.p = 8;
-              _t2 = _context.v;
-              if (!(_t2 && _t2.name === 'AbortError')) {
+    var edOpen = function edOpen() {};
+    if (allLangs) {
+      var ed = document.createElement('div');
+      ed.id = 'hlyed';
+      ed.innerHTML = '<div class="bar"><button type="button" class="main" data-a="send">Lähetä Claudelle</button><button type="button" data-a="reset">Palauta sivuston versio</button><button type="button" data-a="close">Valmis</button><span class="st"></span><div class="help"># rivin alussa = kappaleen nimi · tyhjä rivi = väli (useampi tyhjä rivi = isompi väli) · jokainen rivi = oma rivinsä listassa. Muutokset tallentuvat tähän selaimeen samalla kun kirjoitat.</div></div><div class="cols"><textarea spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="pv"></div></div>';
+      document.body.appendChild(ed);
+      var ta = ed.querySelector('textarea'),
+        pv = ed.querySelector('.pv'),
+        est = ed.querySelector('.st');
+      edOpen = function edOpen() {
+        ta.value = listText();
+        render(pv, ta.value);
+        est.textContent = draft() ? 'Luonnos tässä selaimessa' : '';
+        ed.classList.add('on');
+        log('HARUMAN_LYRICS_EDITOR', 'open');
+      };
+      ta.addEventListener('input', function () {
+        render(pv, ta.value);
+        try {
+          localStorage.setItem(DKEY, ta.value);
+        } catch (e) {}
+        est.textContent = 'Tallennettu tähän selaimeen';
+      });
+      ed.addEventListener('click', function () {
+        var _ref = _asyncToGenerator(_regenerator().m(function _callee(e) {
+          var b, act, txt, name, _f2, url, ln, _t2, _t3;
+          return _regenerator().w(function (_context) {
+            while (1) switch (_context.p = _context.n) {
+              case 0:
+                e.stopPropagation();
+                b = e.target.closest && e.target.closest('button');
+                if (b) {
+                  _context.n = 1;
+                  break;
+                }
+                return _context.a(2);
+              case 1:
+                act = b.dataset.a;
+                if (!(act === 'close')) {
+                  _context.n = 2;
+                  break;
+                }
+                ed.classList.remove('on');
+                if (hlyList) fill();
+                return _context.a(2);
+              case 2:
+                if (!(act === 'reset')) {
+                  _context.n = 4;
+                  break;
+                }
+                if (confirm('Palautetaanko sivuston versio? Omat muutoksesi tässä selaimessa poistuvat.')) {
+                  _context.n = 3;
+                  break;
+                }
+                return _context.a(2);
+              case 3:
+                try {
+                  localStorage.removeItem(DKEY);
+                } catch (e2) {}
+                ta.value = siteList || genList();
+                render(pv, ta.value);
+                est.textContent = 'Sivuston versio';
+                return _context.a(2);
+              case 4:
+                if (!(act === 'send')) {
+                  _context.n = 14;
+                  break;
+                }
+                txt = ta.value;
+                name = 'sanoituslista_' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+                log('HARUMAN_LYRICS_SEND', txt.length + ' chars');
+                _context.p = 5;
+                _f2 = new File([txt], name, {
+                  type: 'text/plain'
+                });
+                if (!(navigator.canShare && navigator.canShare({
+                  files: [_f2]
+                }))) {
+                  _context.n = 7;
+                  break;
+                }
+                _context.n = 6;
+                return navigator.share({
+                  files: [_f2],
+                  title: 'Pallosalama sanoituslista'
+                });
+              case 6:
+                est.textContent = 'Jaettu.';
+                return _context.a(2);
+              case 7:
                 _context.n = 9;
                 break;
-              }
-              return _context.a(2);
-            case 9:
-              _context.p = 9;
-              if (!navigator.share) {
-                _context.n = 11;
-                break;
-              }
-              _context.n = 10;
-              return navigator.share({
-                text: txt,
-                title: 'Pallosalama sanoituslista'
-              });
-            case 10:
-              est.textContent = 'Jaettu.';
-              return _context.a(2);
-            case 11:
-              _context.n = 13;
-              break;
-            case 12:
-              _context.p = 12;
-              _t3 = _context.v;
-              if (!(_t3 && _t3.name === 'AbortError')) {
+              case 8:
+                _context.p = 8;
+                _t2 = _context.v;
+                if (!(_t2 && _t2.name === 'AbortError')) {
+                  _context.n = 9;
+                  break;
+                }
+                return _context.a(2);
+              case 9:
+                _context.p = 9;
+                if (!navigator.share) {
+                  _context.n = 11;
+                  break;
+                }
+                _context.n = 10;
+                return navigator.share({
+                  text: txt,
+                  title: 'Pallosalama sanoituslista'
+                });
+              case 10:
+                est.textContent = 'Jaettu.';
+                return _context.a(2);
+              case 11:
                 _context.n = 13;
                 break;
-              }
-              return _context.a(2);
-            case 13:
-              url = URL.createObjectURL(new Blob([txt], {
-                type: 'text/plain'
-              }));
-              ln = document.createElement('a');
-              ln.href = url;
-              ln.download = name;
-              document.body.appendChild(ln);
-              ln.click();
-              ln.remove();
-              setTimeout(function () {
-                return URL.revokeObjectURL(url);
-              }, 10000);
-              est.textContent = 'Ladattiin tiedostona — lähetä se Claudelle.';
-            case 14:
-              return _context.a(2);
-          }
-        }, _callee, null, [[9, 12], [5, 8]]);
-      }));
-      return function (_x) {
-        return _ref.apply(this, arguments);
-      };
-    }());
-    hlyListEl.querySelector('.hlyedit').addEventListener('click', function (e) {
-      e.stopPropagation();
-      edOpen();
-    });
+              case 12:
+                _context.p = 12;
+                _t3 = _context.v;
+                if (!(_t3 && _t3.name === 'AbortError')) {
+                  _context.n = 13;
+                  break;
+                }
+                return _context.a(2);
+              case 13:
+                url = URL.createObjectURL(new Blob([txt], {
+                  type: 'text/plain'
+                }));
+                ln = document.createElement('a');
+                ln.href = url;
+                ln.download = name;
+                document.body.appendChild(ln);
+                ln.click();
+                ln.remove();
+                setTimeout(function () {
+                  return URL.revokeObjectURL(url);
+                }, 10000);
+                est.textContent = 'Ladattiin tiedostona — lähetä se Claudelle.';
+              case 14:
+                return _context.a(2);
+            }
+          }, _callee, null, [[9, 12], [5, 8]]);
+        }));
+        return function (_x) {
+          return _ref.apply(this, arguments);
+        };
+      }());
+      hlyListEl.querySelector('.hlyedit').addEventListener('click', function (e) {
+        e.stopPropagation();
+        edOpen();
+      });
+    }
     window.__hlyEditor = edOpen;
+    var texts = function texts() {
+      var L = lyx();
+      hlyMenuEl.querySelector('h3').textContent = L.title;
+      hlyMenuEl.querySelector('[data-v="1"]').textContent = L.music;
+      hlyMenuEl.querySelector('[data-v="2"]').textContent = L.all;
+      hlyMenuEl.querySelector('[data-v="0"]').textContent = L.hide;
+      hlyListEl.querySelector('.hlyhide').textContent = L.hide;
+      hlyListEl.querySelector('.hlyclose').textContent = L.barMusic;
+    };
+    texts();
     var fill = function fill() {
       return render(hlyListEl.querySelector('.in'), listText());
     };
     var menu = function menu(on) {
       hlyMenuEl.classList.toggle('on', on);
       if (on) {
+        texts();
         var cv = hlyList ? '2' : hlyHidden ? '0' : '1';
         hlyMenuEl.querySelectorAll('button').forEach(function (b) {
           return b.classList.toggle('cur', b.dataset.v === cv);
@@ -3237,6 +3380,7 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
     var list = function list(on) {
       hlyList = on;
       if (on) {
+        texts();
         fill();
         hlyListEl.scrollTop = 0;
       }
@@ -3248,17 +3392,24 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
       var b = e.target.closest && e.target.closest('button');
       if (!b) return;
       menu(false);
-      hlyHidden = b.dataset.v === '0';
-      list(b.dataset.v === '2');
+      var v = b.dataset.v;
+      if (v !== '2') {
+        hlyHidden = v === '0';
+        storeLyricsMode(v === '0' ? 'hidden' : 'music');
+      }
+      if (v === '2' && mode !== 'ALBUM') hlyAny = true;
+      list(v === '2');
     });
     hlyListEl.querySelector('.hlyclose').addEventListener('click', function (e) {
       e.stopPropagation();
       hlyHidden = false;
+      storeLyricsMode('music');
       list(false);
     });
     hlyListEl.querySelector('.hlyhide').addEventListener('click', function (e) {
       e.stopPropagation();
       hlyHidden = true;
+      storeLyricsMode('hidden');
       hlyAny = false;
       list(false);
       log('HARUMAN_LYRICS', 'hidden');
@@ -3266,18 +3417,38 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
     hlyListEl.addEventListener('click', function (e) {
       return e.stopPropagation();
     });
+    {
+      var hb = hlyListEl.querySelector('.hbar');
+      hlyListEl.addEventListener('scroll', function () {
+        var up = hlyListEl.scrollTop < 40;
+        hb.style.opacity = up ? '1' : '0';
+        hb.style.pointerEvents = up ? '' : 'none';
+      });
+    }
     document.addEventListener('click', function (e) {
-      if (mode !== 'ALBUM' || held) return;
       var t = e.target;
       if (t.closest && t.closest('#hbtns,#hscrub,#hlymenu,#hlylist,button,a,input,textarea,pre')) return;
       if (panel && panel.contains(t)) return;
+      if (mode !== 'ALBUM' || held || !lyricsOpen()) {
+        if (hlyMenuEl.classList.contains('on')) menu(false);
+        return;
+      }
       menu(!hlyMenuEl.classList.contains('on'));
     });
+    window.__hlyMenu = function () {
+      return menu(true);
+    };
+    window.__hlyReset = function () {
+      hlyHidden = lyricsDefaultHidden();
+    };
+    var wasAlbum = false;
     setInterval(function () {
-      if (mode !== 'ALBUM') {
+      var al = mode === 'ALBUM';
+      if (wasAlbum && !al) {
         if (hlyMenuEl.classList.contains('on')) menu(false);
         if (hlyList && !hlyAny) list(false);
       }
+      wasAlbum = al;
     }, 500);
     window.__hlyList = function () {
       hlyAny = true;
