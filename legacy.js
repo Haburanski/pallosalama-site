@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-16-paluufade',
+  build: '2026-12-16-harumanfade',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -1828,7 +1828,7 @@ function enterLobby(why) {
   mode = 'LOBBY';
   albumConfirmed = false;
   activeHour = null;
-  if (why !== 'album completed') lastVisualMode = '';
+  if (why !== 'album completed' && why !== 'haruman: back to the lobby') lastVisualMode = '';
   visual(false);
   arm(now());
   enteredAt = now();
@@ -2229,6 +2229,64 @@ btn.addEventListener('click', function () {
     if (rejoinOffer !== null && rejoinValid(rejoinOffer)) rejoin(rejoinOffer);else if (allLangs && rejoinValid(hh)) rejoin(hh);else on();
   } else if (held) resumeHeld('page button');else off();
 });
+var hAlbumAt = null,
+  hOut = false,
+  hOutTimer = null,
+  hStartAlbum = null;
+function hCancelAlbum() {
+  hAlbumAt = null;
+  hOut = false;
+  if (hOutTimer) {
+    clearInterval(hOutTimer);
+    hOutTimer = null;
+  }
+  fullOutput();
+  volumeReady = true;
+  log('HARUMAN_ALBUM_CANCEL', 'stays in the lobby');
+}
+function hTick(t) {
+  if (hAlbumAt === null) return;
+  if (mode !== 'LOBBY') {
+    hAlbumAt = null;
+    hOut = false;
+    return;
+  }
+  var r = hAlbumAt - t;
+  if (r <= CONFIG.visualFade && !hOut) {
+    hOut = true;
+    cancelFade();
+    volumeReady = true;
+    var d = Math.max(0.2, r);
+    if (gainNode) {
+      try {
+        var c = audioCtx.currentTime;
+        gainNode.gain.cancelScheduledValues(c);
+        gainNode.gain.setValueAtTime(gainNode.gain.value, c);
+        gainNode.gain.linearRampToValueAtTime(0, c + d);
+      } catch (e) {}
+    } else if (!nativeIPhoneAudio) {
+      var v0 = a.volume,
+        t0 = now();
+      hOutTimer = setInterval(function () {
+        var x = Math.min(1, (now() - t0) / d);
+        a.volume = v0 * (1 - x);
+        if (x >= 1) {
+          clearInterval(hOutTimer);
+          hOutTimer = null;
+        }
+      }, 33);
+    }
+  }
+  if (r <= 0) {
+    hAlbumAt = null;
+    hOut = false;
+    if (hOutTimer) {
+      clearInterval(hOutTimer);
+      hOutTimer = null;
+    }
+    hStartAlbum();
+  }
+}
 if (allLangs) {
   var _box = document.createElement('div');
   _box.id = 'hbtns';
@@ -2237,13 +2295,9 @@ if (allLangs) {
   var st = document.createElement('style');
   st.textContent = '#hbtns{position:fixed;right:16px;bottom:16px;z-index:10050;display:-webkit-flex;display:flex;gap:8px}#hbtns button{font:500 13px Akt,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hbtns button:hover{background:rgba(255,255,255,.15)}';
   document.head.appendChild(st);
-  document.getElementById('h-album').addEventListener('click', function () {
+  hStartAlbum = function hStartAlbum() {
     var h = now();
     log('HARUMAN_ALBUM', 'album from the beginning now');
-    if (mode === 'OFF') {
-      rejoin(h);
-      return;
-    }
     if (held) resumeHeld('haruman album');
     returningToLobby = false;
     cancelFade();
@@ -2261,9 +2315,28 @@ if (allLangs) {
     visual(true);
     seek(CONFIG.lobby, 'rejoin album');
     play('haruman album');
+  };
+  document.getElementById('h-album').addEventListener('click', function () {
+    if (mode === 'OFF') {
+      log('HARUMAN_ALBUM', 'album from the beginning now');
+      rejoin(now());
+      return;
+    }
+    if (mode === 'LOBBY') {
+      if (hAlbumAt !== null) return;
+      if (held) resumeHeld('haruman album');
+      hAlbumAt = now() + CONFIG.uiFadeAt;
+      log('HARUMAN_ALBUM_SOON', "album in ".concat(CONFIG.uiFadeAt, " s, with the pre-album fade"));
+      return;
+    }
+    hStartAlbum();
   });
   document.getElementById('h-lobby').addEventListener('click', function () {
     log('HARUMAN_LOBBY', 'back to the lobby now');
+    if (hAlbumAt !== null) {
+      hCancelAlbum();
+      return;
+    }
     if (mode === 'OFF') {
       on();
       return;
@@ -2453,6 +2526,7 @@ function lockTitle(rem) {
 function tick() {
   var t = now();
   rearmIfHourPassed('tick');
+  hTick(t);
   if (fadePendingSince !== null) maybeBeginFade('tick');
   if (!volumeReady && fadeStartedAt !== null) {
     var elapsed = Math.max(0, t - fadeStartedAt);
@@ -2558,7 +2632,7 @@ function tick() {
     }
   }
   if (t >= fadeInUntil) {
-    var toAlbum = armedFor !== null ? armedFor - t : 1e9;
+    var toAlbum = hAlbumAt !== null ? hAlbumAt - t : armedFor !== null ? armedFor - t : 1e9;
     var fading = mode === 'LOBBY' && !held && toAlbum <= CONFIG.uiFadeAt && toAlbum > -5;
     var clamp = function clamp(x) {
       return Math.min(1, Math.max(0, x));
