@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-16-sanavalikko',
+  build: '2026-12-16-sanaeditori',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -2290,7 +2290,7 @@ function hTick(t) {
 if (allLangs) {
   var _box = document.createElement('div');
   _box.id = 'hbtns';
-  _box.innerHTML = '<button type="button" id="h-lobby">Palaa aulaan</button><button type="button" id="h-album">Käynnistä albumi</button>';
+  _box.innerHTML = '<button type="button" id="h-lobby">Palaa aulaan</button><button type="button" id="h-album">Käynnistä albumi</button><button type="button" id="h-list">Sanalista</button>';
   document.body.appendChild(_box);
   var st = document.createElement('style');
   st.textContent = '#hbtns{position:fixed;right:16px;bottom:16px;z-index:10050;display:-webkit-flex;display:flex;gap:8px}#hbtns button{font:500 13px Akt,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hbtns button:hover{background:rgba(255,255,255,.15)}';
@@ -2330,6 +2330,10 @@ if (allLangs) {
       return;
     }
     hStartAlbum();
+  });
+  document.getElementById('h-list').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (window.__hlyList) window.__hlyList();
   });
   document.getElementById('h-lobby').addEventListener('click', function () {
     log('HARUMAN_LOBBY', 'back to the lobby now');
@@ -2828,80 +2832,80 @@ function shareReport() {
   return _shareReport.apply(this, arguments);
 }
 function _shareReport() {
-  _shareReport = _asyncToGenerator(_regenerator().m(function _callee() {
-    var st, txt, name, _f2, head, body, _t2, _t3;
-    return _regenerator().w(function (_context) {
-      while (1) switch (_context.p = _context.n) {
+  _shareReport = _asyncToGenerator(_regenerator().m(function _callee2() {
+    var st, txt, name, _f3, head, body, _t4, _t5;
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.p = _context2.n) {
         case 0:
           log('SHARE_REPORT');
           st = panel.querySelector('#v12sharestatus');
           txt = reportText();
           name = 'pallosalama_raportti_' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
-          _context.p = 1;
-          _f2 = new File([txt], name, {
+          _context2.p = 1;
+          _f3 = new File([txt], name, {
             type: 'text/plain'
           });
           if (!(navigator.canShare && navigator.canShare({
-            files: [_f2]
+            files: [_f3]
           }))) {
-            _context.n = 3;
+            _context2.n = 3;
             break;
           }
-          _context.n = 2;
+          _context2.n = 2;
           return navigator.share({
-            files: [_f2],
+            files: [_f3],
             title: 'Pallosalama raportti'
           });
         case 2:
           st.textContent = 'Jaettu.';
-          return _context.a(2);
+          return _context2.a(2);
         case 3:
-          _context.n = 5;
+          _context2.n = 5;
           break;
         case 4:
-          _context.p = 4;
-          _t2 = _context.v;
-          if (!(_t2 && _t2.name === 'AbortError')) {
-            _context.n = 5;
+          _context2.p = 4;
+          _t4 = _context2.v;
+          if (!(_t4 && _t4.name === 'AbortError')) {
+            _context2.n = 5;
             break;
           }
           st.textContent = '';
-          return _context.a(2);
+          return _context2.a(2);
         case 5:
-          _context.p = 5;
+          _context2.p = 5;
           if (!navigator.share) {
-            _context.n = 7;
+            _context2.n = 7;
             break;
           }
           head = txt.split('\n').slice(0, 6).join('\n');
           body = txt.length > 60000 ? head + '\n…\n' + txt.slice(-55000) : txt;
-          _context.n = 6;
+          _context2.n = 6;
           return navigator.share({
             text: body,
             title: 'Pallosalama raportti'
           });
         case 6:
           st.textContent = 'Jaettu.';
-          return _context.a(2);
+          return _context2.a(2);
         case 7:
-          _context.n = 9;
+          _context2.n = 9;
           break;
         case 8:
-          _context.p = 8;
-          _t3 = _context.v;
-          if (!(_t3 && _t3.name === 'AbortError')) {
-            _context.n = 9;
+          _context2.p = 8;
+          _t5 = _context2.v;
+          if (!(_t5 && _t5.name === 'AbortError')) {
+            _context2.n = 9;
             break;
           }
           st.textContent = '';
-          return _context.a(2);
+          return _context2.a(2);
         case 9:
           exportLog();
           st.textContent = 'Raportti ladattiin tiedostona — lähetä se viestissä.';
         case 10:
-          return _context.a(2);
+          return _context2.a(2);
       }
-    }, _callee, null, [[5, 8], [1, 4]]);
+    }, _callee2, null, [[5, 8], [1, 4]]);
   }));
   return _shareReport.apply(this, arguments);
 }
@@ -3003,10 +3007,11 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
   });
   var hlyList = false,
     hlyMenuEl = null,
-    hlyListEl = null;
+    hlyListEl = null,
+    hlyAny = false;
   if (allLangs) {
     var st3 = document.createElement('style');
-    st3.textContent = '#hlymenu,#hlylist{position:fixed;z-index:10070;font-family:Akt,system-ui,sans-serif;color:#fff;opacity:0;pointer-events:none;-webkit-transition:opacity .3s ease;transition:opacity .3s ease}#hlymenu.on,#hlylist.on{opacity:1;pointer-events:auto}#hlymenu{left:50%;top:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#000;border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:20px 22px;text-align:center;min-width:250px}#hlymenu h3{margin:0 0 14px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}#hlymenu button,#hlylist .hlyclose{display:block;width:100%;margin:8px 0 0;font:500 15px Akt,system-ui,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 16px;cursor:pointer}#hlymenu button.cur{background:#fff;color:#000}#hlylist{top:0;left:0;right:0;bottom:0;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-transition:opacity 1s ease;transition:opacity 1s ease}#hlylist .in{max-width:640px;margin:0 auto;padding:72px 24px 120px;text-align:center}#hlylist p{margin:0 0 .9em;font-size:18px;line-height:1.4}#hlylist h4{margin:2.4em 0 1.1em;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hlylist h4:first-child{margin-top:0}#hlylist .hlyclose{position:fixed;top:16px;right:16px;width:auto;margin:0;background:#000}';
+    st3.textContent = '#hlymenu,#hlylist{position:fixed;z-index:10070;font-family:Akt,system-ui,sans-serif;color:#fff;opacity:0;pointer-events:none;-webkit-transition:opacity .3s ease;transition:opacity .3s ease}#hlymenu.on,#hlylist.on{opacity:1;pointer-events:auto}#hlymenu{left:50%;top:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#000;border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:20px 22px;text-align:center;min-width:250px}#hlymenu h3{margin:0 0 14px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}#hlymenu button,#hlylist .hlyclose{display:block;width:100%;margin:8px 0 0;font:500 15px Akt,system-ui,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 16px;cursor:pointer}#hlymenu button.cur{background:#fff;color:#000}#hlylist{top:0;left:0;right:0;bottom:0;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-transition:opacity 1s ease;transition:opacity 1s ease}#hlylist .in{max-width:640px;margin:0 auto;padding:72px 24px 120px;text-align:center}#hlylist p{margin:0 0 .9em;font-size:18px;line-height:1.4}#hlylist h4{margin:2.4em 0 1.1em;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hlylist h4:first-child{margin-top:0}#hlylist .hlyclose,#hlylist .hlyedit{position:fixed;top:16px;right:16px;width:auto;margin:0;background:#000}#hlylist .hlyedit{right:96px}#hlylist p{margin:0 0 .5em}#hlylist .sp{height:1.4em}#hlyed{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10080;background:#000;color:#fff;font-family:Akt,system-ui,sans-serif;display:none;-webkit-flex-direction:column;flex-direction:column}#hlyed.on{display:-webkit-flex;display:flex}#hlyed .bar{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.25);-webkit-align-items:center;align-items:center}#hlyed .bar button{font:500 14px Akt,system-ui,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:8px 14px;cursor:pointer}#hlyed .bar button.main{background:#25d366;border-color:#25d366;font-weight:700}#hlyed .help{width:100%;font-size:12px;color:#969696;line-height:1.4}#hlyed .st{font-size:13px;color:#969696}#hlyed .cols{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;min-height:0}#hlyed textarea{-webkit-flex:1;flex:1;min-width:0;background:#111;color:#fff;border:0;border-right:1px solid rgba(255,255,255,.25);padding:16px;font:15px/1.5 ui-monospace,Menlo,monospace;resize:none;outline:none}#hlyed .pv{-webkit-flex:1;flex:1;min-width:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px;text-align:center}#hlyed .pv p{margin:0 0 .5em;font-size:18px;line-height:1.4}#hlyed .pv h4{margin:0 0 1.1em;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hlyed .pv .sp{height:1.4em}@media (max-width:760px){#hlyed .cols{-webkit-flex-direction:column;flex-direction:column}#hlyed textarea{-webkit-flex:none;flex:none;height:42vh;border-right:0;border-bottom:1px solid rgba(255,255,255,.25)}}';
     document.head.appendChild(st3);
     hlyMenuEl = document.createElement('div');
     hlyMenuEl.id = 'hlymenu';
@@ -3014,16 +3019,210 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
     document.body.appendChild(hlyMenuEl);
     hlyListEl = document.createElement('div');
     hlyListEl.id = 'hlylist';
-    hlyListEl.innerHTML = '<button type="button" class="hlyclose">Sulje</button><div class="in"></div>';
+    hlyListEl.innerHTML = '<button type="button" class="hlyedit">Muokkaa</button><button type="button" class="hlyclose">Sulje</button><div class="in"></div>';
     document.body.appendChild(hlyListEl);
-    var fill = function fill() {
-      var box = hlyListEl.querySelector('.in');
-      box.innerHTML = '';
+    var DKEY = 'pallosalama_lyrics_list_draft';
+    var siteList = null;
+    fetch('/media/sanoitukset_lista.txt', {
+      cache: 'no-cache'
+    }).then(function (r) {
+      return r.ok ? r.text() : null;
+    }).then(function (t) {
+      if (t && t.trim().charAt(0) !== '<') siteList = t;
+    }).catch(function () {});
+    var genList = function genList() {
+      var out = [];
       cues.forEach(function (c) {
-        var e = document.createElement(c.tyyppi === 'nimi' ? 'h4' : 'p');
-        e.textContent = c.teksti;
+        if (c.tyyppi === 'nimi') {
+          if (out.length) out.push('');
+          out.push('# ' + c.teksti);
+        } else out.push(c.teksti);
+      });
+      return out.join('\n');
+    };
+    var draft = function draft() {
+      try {
+        return localStorage.getItem(DKEY);
+      } catch (e) {
+        return null;
+      }
+    };
+    var listText = function listText() {
+      return draft() || siteList || genList();
+    };
+    var render = function render(box, txt) {
+      box.innerHTML = '';
+      var L = txt.replace(/\r/g, '').split('\n');
+      while (L.length && !L[0].trim()) L.shift();
+      while (L.length && !L[L.length - 1].trim()) L.pop();
+      L.forEach(function (l) {
+        var e;
+        if (!l.trim()) {
+          e = document.createElement('div');
+          e.className = 'sp';
+        } else if (/^\s*#/.test(l)) {
+          e = document.createElement('h4');
+          e.textContent = l.replace(/^\s*#+\s*/, '');
+        } else {
+          e = document.createElement('p');
+          e.textContent = l;
+        }
         box.appendChild(e);
       });
+    };
+    var ed = document.createElement('div');
+    ed.id = 'hlyed';
+    ed.innerHTML = '<div class="bar"><button type="button" class="main" data-a="send">Lähetä Claudelle</button><button type="button" data-a="reset">Palauta sivuston versio</button><button type="button" data-a="close">Valmis</button><span class="st"></span><div class="help"># rivin alussa = kappaleen nimi · tyhjä rivi = väli (useampi tyhjä rivi = isompi väli) · jokainen rivi = oma rivinsä listassa. Muutokset tallentuvat tähän selaimeen samalla kun kirjoitat.</div></div><div class="cols"><textarea spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><div class="pv"></div></div>';
+    document.body.appendChild(ed);
+    var ta = ed.querySelector('textarea'),
+      pv = ed.querySelector('.pv'),
+      est = ed.querySelector('.st');
+    var edOpen = function edOpen() {
+      ta.value = listText();
+      render(pv, ta.value);
+      est.textContent = draft() ? 'Luonnos tässä selaimessa' : '';
+      ed.classList.add('on');
+      log('HARUMAN_LYRICS_EDITOR', 'open');
+    };
+    ta.addEventListener('input', function () {
+      render(pv, ta.value);
+      try {
+        localStorage.setItem(DKEY, ta.value);
+      } catch (e) {}
+      est.textContent = 'Tallennettu tähän selaimeen';
+    });
+    ed.addEventListener('click', function () {
+      var _ref = _asyncToGenerator(_regenerator().m(function _callee(e) {
+        var b, act, txt, name, _f2, url, ln, _t2, _t3;
+        return _regenerator().w(function (_context) {
+          while (1) switch (_context.p = _context.n) {
+            case 0:
+              e.stopPropagation();
+              b = e.target.closest && e.target.closest('button');
+              if (b) {
+                _context.n = 1;
+                break;
+              }
+              return _context.a(2);
+            case 1:
+              act = b.dataset.a;
+              if (!(act === 'close')) {
+                _context.n = 2;
+                break;
+              }
+              ed.classList.remove('on');
+              if (hlyList) fill();
+              return _context.a(2);
+            case 2:
+              if (!(act === 'reset')) {
+                _context.n = 4;
+                break;
+              }
+              if (confirm('Palautetaanko sivuston versio? Omat muutoksesi tässä selaimessa poistuvat.')) {
+                _context.n = 3;
+                break;
+              }
+              return _context.a(2);
+            case 3:
+              try {
+                localStorage.removeItem(DKEY);
+              } catch (e2) {}
+              ta.value = siteList || genList();
+              render(pv, ta.value);
+              est.textContent = 'Sivuston versio';
+              return _context.a(2);
+            case 4:
+              if (!(act === 'send')) {
+                _context.n = 14;
+                break;
+              }
+              txt = ta.value;
+              name = 'sanoituslista_' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+              log('HARUMAN_LYRICS_SEND', txt.length + ' chars');
+              _context.p = 5;
+              _f2 = new File([txt], name, {
+                type: 'text/plain'
+              });
+              if (!(navigator.canShare && navigator.canShare({
+                files: [_f2]
+              }))) {
+                _context.n = 7;
+                break;
+              }
+              _context.n = 6;
+              return navigator.share({
+                files: [_f2],
+                title: 'Pallosalama sanoituslista'
+              });
+            case 6:
+              est.textContent = 'Jaettu.';
+              return _context.a(2);
+            case 7:
+              _context.n = 9;
+              break;
+            case 8:
+              _context.p = 8;
+              _t2 = _context.v;
+              if (!(_t2 && _t2.name === 'AbortError')) {
+                _context.n = 9;
+                break;
+              }
+              return _context.a(2);
+            case 9:
+              _context.p = 9;
+              if (!navigator.share) {
+                _context.n = 11;
+                break;
+              }
+              _context.n = 10;
+              return navigator.share({
+                text: txt,
+                title: 'Pallosalama sanoituslista'
+              });
+            case 10:
+              est.textContent = 'Jaettu.';
+              return _context.a(2);
+            case 11:
+              _context.n = 13;
+              break;
+            case 12:
+              _context.p = 12;
+              _t3 = _context.v;
+              if (!(_t3 && _t3.name === 'AbortError')) {
+                _context.n = 13;
+                break;
+              }
+              return _context.a(2);
+            case 13:
+              url = URL.createObjectURL(new Blob([txt], {
+                type: 'text/plain'
+              }));
+              ln = document.createElement('a');
+              ln.href = url;
+              ln.download = name;
+              document.body.appendChild(ln);
+              ln.click();
+              ln.remove();
+              setTimeout(function () {
+                return URL.revokeObjectURL(url);
+              }, 10000);
+              est.textContent = 'Ladattiin tiedostona — lähetä se Claudelle.';
+            case 14:
+              return _context.a(2);
+          }
+        }, _callee, null, [[9, 12], [5, 8]]);
+      }));
+      return function (_x) {
+        return _ref.apply(this, arguments);
+      };
+    }());
+    hlyListEl.querySelector('.hlyedit').addEventListener('click', function (e) {
+      e.stopPropagation();
+      edOpen();
+    });
+    window.__hlyEditor = edOpen;
+    var fill = function fill() {
+      return render(hlyListEl.querySelector('.in'), listText());
     };
     var menu = function menu(on) {
       hlyMenuEl.classList.toggle('on', on);
@@ -3066,9 +3265,16 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
     setInterval(function () {
       if (mode !== 'ALBUM') {
         if (hlyMenuEl.classList.contains('on')) menu(false);
-        if (hlyList) list(false);
+        if (hlyList && !hlyAny) list(false);
       }
     }, 500);
+    window.__hlyList = function () {
+      hlyAny = true;
+      list(true);
+    };
+    hlyListEl.querySelector('.hlyclose').addEventListener('click', function () {
+      hlyAny = false;
+    });
   }
   var _lyr = function lyr() {
     var txt = '',
