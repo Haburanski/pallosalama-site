@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-10-musiikkijasanat',
+  build: '2026-12-16-paluufade',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -1828,7 +1828,7 @@ function enterLobby(why) {
   mode = 'LOBBY';
   albumConfirmed = false;
   activeHour = null;
-  lastVisualMode = '';
+  if (why !== 'album completed') lastVisualMode = '';
   visual(false);
   arm(now());
   enteredAt = now();
