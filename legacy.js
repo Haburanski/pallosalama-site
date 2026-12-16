@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-16-harumanfade',
+  build: '2026-12-16-sanavalikko',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -2353,7 +2353,7 @@ if (allLangs) {
   _sc.innerHTML = '<button type="button" data-d="-10">−10 s</button><input type="range" min="0" max="' + CONFIG.album + '" step="0.1" value="0"><button type="button" data-d="10">+10 s</button><span id="hstime">0:00</span>';
   document.body.appendChild(_sc);
   var st2 = document.createElement('style');
-  st2.textContent = '#hscrub{position:fixed;left:16px;right:16px;bottom:64px;z-index:10050;display:none;-webkit-align-items:center;align-items:center;gap:10px;font:500 13px Akt,system-ui,sans-serif;color:#fff}body[data-album="true"] #hscrub{display:-webkit-flex;display:flex}#hscrub input{-webkit-flex:1;flex:1;accent-color:#fff}#hscrub button{font:inherit;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:6px 12px;cursor:pointer}#hstime{min-width:96px;text-align:right;font-variant-numeric:tabular-nums}';
+  st2.textContent = '#hscrub{position:fixed;left:16px;right:16px;bottom:64px;z-index:10050;display:none;-webkit-align-items:center;align-items:center;gap:10px;font:500 13px Akt,system-ui,sans-serif;color:#fff}body[data-album="true"] #hscrub{display:-webkit-flex;display:flex}#hscrub input{-webkit-flex:1;flex:1;accent-color:#fff}#hscrub button{white-space:nowrap;font:inherit;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:6px 12px;cursor:pointer}#hstime{min-width:96px;text-align:right;font-variant-numeric:tabular-nums}';
   document.head.appendChild(st2);
   var rg = _sc.querySelector('input'),
     tl = document.getElementById('hstime');
@@ -3001,11 +3001,80 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
   }).catch(function (e) {
     return log('LYRICS_FAIL', String(e));
   });
+  var hlyList = false,
+    hlyMenuEl = null,
+    hlyListEl = null;
+  if (allLangs) {
+    var st3 = document.createElement('style');
+    st3.textContent = '#hlymenu,#hlylist{position:fixed;z-index:10070;font-family:Akt,system-ui,sans-serif;color:#fff;opacity:0;pointer-events:none;-webkit-transition:opacity .3s ease;transition:opacity .3s ease}#hlymenu.on,#hlylist.on{opacity:1;pointer-events:auto}#hlymenu{left:50%;top:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#000;border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:20px 22px;text-align:center;min-width:250px}#hlymenu h3{margin:0 0 14px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}#hlymenu button,#hlylist .hlyclose{display:block;width:100%;margin:8px 0 0;font:500 15px Akt,system-ui,sans-serif;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:10px 16px;cursor:pointer}#hlymenu button.cur{background:#fff;color:#000}#hlylist{top:0;left:0;right:0;bottom:0;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-transition:opacity 1s ease;transition:opacity 1s ease}#hlylist .in{max-width:640px;margin:0 auto;padding:72px 24px 120px;text-align:center}#hlylist p{margin:0 0 .9em;font-size:18px;line-height:1.4}#hlylist h4{margin:2.4em 0 1.1em;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}#hlylist h4:first-child{margin-top:0}#hlylist .hlyclose{position:fixed;top:16px;right:16px;width:auto;margin:0;background:#000}';
+    document.head.appendChild(st3);
+    hlyMenuEl = document.createElement('div');
+    hlyMenuEl.id = 'hlymenu';
+    hlyMenuEl.innerHTML = '<h3>Näytä sanoitukset</h3><button type="button" data-v="1">Musiikin mukana</button><button type="button" data-v="2">Näytä kaikki sanoitukset</button>';
+    document.body.appendChild(hlyMenuEl);
+    hlyListEl = document.createElement('div');
+    hlyListEl.id = 'hlylist';
+    hlyListEl.innerHTML = '<button type="button" class="hlyclose">Sulje</button><div class="in"></div>';
+    document.body.appendChild(hlyListEl);
+    var fill = function fill() {
+      var box = hlyListEl.querySelector('.in');
+      box.innerHTML = '';
+      cues.forEach(function (c) {
+        var e = document.createElement(c.tyyppi === 'nimi' ? 'h4' : 'p');
+        e.textContent = c.teksti;
+        box.appendChild(e);
+      });
+    };
+    var menu = function menu(on) {
+      hlyMenuEl.classList.toggle('on', on);
+      if (on) {
+        hlyMenuEl.querySelectorAll('button').forEach(function (b) {
+          return b.classList.toggle('cur', b.dataset.v === '2' === hlyList);
+        });
+      }
+    };
+    var list = function list(on) {
+      hlyList = on;
+      if (on) {
+        fill();
+        hlyListEl.scrollTop = 0;
+      }
+      hlyListEl.classList.toggle('on', on);
+      log('HARUMAN_LYRICS', on ? 'all lyrics (list)' : 'with the music');
+    };
+    hlyMenuEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target.closest && e.target.closest('button');
+      if (!b) return;
+      menu(false);
+      list(b.dataset.v === '2');
+    });
+    hlyListEl.querySelector('.hlyclose').addEventListener('click', function (e) {
+      e.stopPropagation();
+      list(false);
+    });
+    hlyListEl.addEventListener('click', function (e) {
+      return e.stopPropagation();
+    });
+    document.addEventListener('click', function (e) {
+      if (mode !== 'ALBUM' || held) return;
+      var t = e.target;
+      if (t.closest && t.closest('#hbtns,#hscrub,#hlymenu,#hlylist,button,a,input,textarea,pre')) return;
+      if (panel && panel.contains(t)) return;
+      menu(!hlyMenuEl.classList.contains('on'));
+    });
+    setInterval(function () {
+      if (mode !== 'ALBUM') {
+        if (hlyMenuEl.classList.contains('on')) menu(false);
+        if (hlyList) list(false);
+      }
+    }, 500);
+  }
   var _lyr = function lyr() {
     var txt = '',
       op = 0,
       ti = false;
-    if (mode === 'ALBUM' && !held && cues.length && lyricsOpen()) {
+    if (mode === 'ALBUM' && !held && !hlyList && cues.length && lyricsOpen()) {
       var p = a.currentTime - CONFIG.lobby + shift;
       for (var i = 0; i < cues.length; i++) {
         var c = cues[i];
