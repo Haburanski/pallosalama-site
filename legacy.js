@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-16-listanapit',
+  build: '2026-12-16-valikko3',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -2357,7 +2357,7 @@ if (allLangs) {
   _sc.innerHTML = '<button type="button" data-d="-10">−10 s</button><input type="range" min="0" max="' + CONFIG.album + '" step="0.1" value="0"><button type="button" data-d="10">+10 s</button><span id="hstime">0:00</span>';
   document.body.appendChild(_sc);
   var st2 = document.createElement('style');
-  st2.textContent = '#hscrub{position:fixed;left:16px;right:16px;bottom:64px;z-index:10050;display:none;-webkit-align-items:center;align-items:center;gap:10px;font:500 13px Akt,system-ui,sans-serif;color:#fff}body[data-album="true"] #hscrub{display:-webkit-flex;display:flex}#hscrub input{-webkit-flex:1;flex:1;accent-color:#fff}#hscrub button{white-space:nowrap;font:inherit;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:6px 12px;cursor:pointer}#hstime{min-width:96px;text-align:right;font-variant-numeric:tabular-nums}';
+  st2.textContent = '#hscrub{position:fixed;left:16px;right:16px;bottom:64px;z-index:10050;display:none;-webkit-align-items:center;align-items:center;gap:10px;font:500 13px Akt,system-ui,sans-serif;color:#fff}body[data-album="true"] #hscrub{display:-webkit-flex;display:flex}#hscrub input{-webkit-flex:1;flex:1;accent-color:#fff}#hscrub button{white-space:nowrap;font:inherit;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:6px 12px;cursor:pointer}#hstime{min-width:96px;text-align:right;font-variant-numeric:tabular-nums}@media (max-width:760px){#hscrub{gap:6px}#hscrub button{padding:6px 9px}#hstime{min-width:0;white-space:nowrap;font-size:11px}}';
   document.head.appendChild(st2);
   var rg = _sc.querySelector('input'),
     tl = document.getElementById('hstime');
@@ -3016,7 +3016,7 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
     document.head.appendChild(st3);
     hlyMenuEl = document.createElement('div');
     hlyMenuEl.id = 'hlymenu';
-    hlyMenuEl.innerHTML = '<h3>Näytä sanoitukset</h3><button type="button" data-v="1">Musiikin mukana</button><button type="button" data-v="2">Näytä kaikki sanoitukset</button>';
+    hlyMenuEl.innerHTML = '<h3>Näytä sanoitukset</h3><button type="button" data-v="1">Musiikin mukana</button><button type="button" data-v="2">Näytä kaikki sanoitukset</button><button type="button" data-v="0">Piilota sanoitukset</button>';
     document.body.appendChild(hlyMenuEl);
     hlyListEl = document.createElement('div');
     hlyListEl.id = 'hlylist';
@@ -3228,8 +3228,9 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
     var menu = function menu(on) {
       hlyMenuEl.classList.toggle('on', on);
       if (on) {
+        var cv = hlyList ? '2' : hlyHidden ? '0' : '1';
         hlyMenuEl.querySelectorAll('button').forEach(function (b) {
-          return b.classList.toggle('cur', b.dataset.v === '2' === hlyList);
+          return b.classList.toggle('cur', b.dataset.v === cv);
         });
       }
     };
@@ -3247,7 +3248,7 @@ if (allLangs || params.has('sanat') || CONFIG.lyricsMain) {
       var b = e.target.closest && e.target.closest('button');
       if (!b) return;
       menu(false);
-      hlyHidden = false;
+      hlyHidden = b.dataset.v === '0';
       list(b.dataset.v === '2');
     });
     hlyListEl.querySelector('.hlyclose').addEventListener('click', function (e) {
