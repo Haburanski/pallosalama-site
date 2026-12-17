@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-17-sanoitusvalikko',
+  build: '2026-12-17-synced',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -861,10 +861,10 @@ var LYX = {
   en: {
     link: 'Show lyrics',
     title: 'Lyrics',
-    music: 'Show with the music',
+    music: 'Synced with music',
     all: 'Show all lyrics',
     hide: 'Hide lyrics',
-    barMusic: 'Show with the music',
+    barMusic: 'Synced with music',
     note: 'While the piece plays, you can show the lyrics if you like.'
   },
   ja: {
@@ -872,34 +872,34 @@ var LYX = {
     title: '歌詞',
     music: '音楽に合わせて表示',
     all: 'すべての歌詞を表示',
-    hide: '歌詞を隠す',
+    hide: '歌詞を非表示',
     barMusic: '音楽に合わせて表示',
     note: '作品の再生中、ご希望なら歌詞を表示できます。'
   },
   zh: {
     link: '显示歌词',
     title: '歌词',
-    music: '随音乐显示',
+    music: '随音乐同步显示',
     all: '显示全部歌词',
     hide: '隐藏歌词',
-    barMusic: '随音乐显示',
+    barMusic: '随音乐同步显示',
     note: '作品播放时，你可以选择显示歌词。'
   },
   ka: {
     link: 'ტექსტის ჩვენება',
-    title: 'ტექსტი',
-    music: 'ჩვენება მუსიკასთან ერთად',
+    title: 'სიმღერის ტექსტი',
+    music: 'მუსიკასთან სინქრონულად',
     all: 'მთელი ტექსტის ჩვენება',
     hide: 'ტექსტის დამალვა',
-    barMusic: 'ჩვენება მუსიკასთან ერთად',
+    barMusic: 'მუსიკასთან სინქრონულად',
     note: 'ნაწარმოების ჟღერისას შეგიძლია, თუ გსურს, ტექსტი გამოაჩინო.'
   },
   ne: {
     link: 'गीतका शब्द देखाउनुहोस्',
     title: 'गीतका शब्द',
     music: 'सङ्गीतसँगै देखाउनुहोस्',
-    all: 'सबै शब्द देखाउनुहोस्',
-    hide: 'शब्द लुकाउनुहोस्',
+    all: 'सबै गीतका शब्द देखाउनुहोस्',
+    hide: 'गीतका शब्द लुकाउनुहोस्',
     barMusic: 'सङ्गीतसँगै देखाउनुहोस्',
     note: 'रचना बजिरहँदा चाहनुहुन्छ भने गीतका शब्द देखाउन सक्नुहुन्छ।'
   }
