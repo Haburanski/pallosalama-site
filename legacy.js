@@ -775,11 +775,10 @@ function _regenerator() { var e, t, r = "function" == typeof Symbol ? Symbol : {
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
-function _iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function _arrayWithoutHoles(r) { if (Array.isArray(r)) return _arrayLikeToArray(r); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 var CONFIG = {
   lyricsThird: false,
@@ -796,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-17-kolmasvainharuman',
+  build: '2026-12-17-sanoitusvalikko',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -851,51 +850,57 @@ function lyricsUnlocked() {
 }
 var LYX = {
   fi: {
-    title: 'Näytä sanoitukset',
-    music: 'Musiikin mukana',
+    link: 'Näytä sanoitukset',
+    title: 'Sanoitukset',
+    music: 'Näytä musiikin mukana',
     all: 'Näytä kaikki sanoitukset',
     hide: 'Piilota sanoitukset',
-    barMusic: 'Sanoitukset musiikin mukana',
+    barMusic: 'Näytä musiikin mukana',
     note: 'Teoksen soidessa voit halutessasi saada sanoitukset näkyviin.'
   },
   en: {
-    title: 'Show lyrics',
-    music: 'With the music',
+    link: 'Show lyrics',
+    title: 'Lyrics',
+    music: 'Show with the music',
     all: 'Show all lyrics',
     hide: 'Hide lyrics',
-    barMusic: 'Lyrics with the music',
+    barMusic: 'Show with the music',
     note: 'While the piece plays, you can show the lyrics if you like.'
   },
   ja: {
-    title: '歌詞を表示',
-    music: '音楽に合わせて',
+    link: '歌詞を表示',
+    title: '歌詞',
+    music: '音楽に合わせて表示',
     all: 'すべての歌詞を表示',
     hide: '歌詞を隠す',
-    barMusic: '音楽に合わせて歌詞を表示',
+    barMusic: '音楽に合わせて表示',
     note: '作品の再生中、ご希望なら歌詞を表示できます。'
   },
   zh: {
-    title: '显示歌词',
+    link: '显示歌词',
+    title: '歌词',
     music: '随音乐显示',
     all: '显示全部歌词',
     hide: '隐藏歌词',
-    barMusic: '随音乐显示歌词',
+    barMusic: '随音乐显示',
     note: '作品播放时，你可以选择显示歌词。'
   },
   ka: {
-    title: 'ტექსტის ჩვენება',
-    music: 'მუსიკასთან ერთად',
+    link: 'ტექსტის ჩვენება',
+    title: 'ტექსტი',
+    music: 'ჩვენება მუსიკასთან ერთად',
     all: 'მთელი ტექსტის ჩვენება',
     hide: 'ტექსტის დამალვა',
-    barMusic: 'ტექსტი მუსიკასთან ერთად',
+    barMusic: 'ჩვენება მუსიკასთან ერთად',
     note: 'ნაწარმოების ჟღერისას შეგიძლია, თუ გსურს, ტექსტი გამოაჩინო.'
   },
   ne: {
-    title: 'गीतका शब्द देखाउनुहोस्',
-    music: 'सङ्गीतसँगै',
+    link: 'गीतका शब्द देखाउनुहोस्',
+    title: 'गीतका शब्द',
+    music: 'सङ्गीतसँगै देखाउनुहोस्',
     all: 'सबै शब्द देखाउनुहोस्',
     hide: 'शब्द लुकाउनुहोस्',
-    barMusic: 'सङ्गीतसँगै शब्द',
+    barMusic: 'सङ्गीतसँगै देखाउनुहोस्',
     note: 'रचना बजिरहँदा चाहनुहुन्छ भने गीतका शब्द देखाउन सक्नुहुन्छ।'
   }
 };
@@ -2810,7 +2815,7 @@ function tick() {
       var d = _show ? '' : 'none';
       if (lb.style.display !== d) lb.style.display = d;
       if (_show) {
-        var _tl = lyx().title;
+        var _tl = lyx().link;
         var ll = $('lyrics-label');
         if (ll.textContent !== _tl) ll.textContent = _tl;
       }
