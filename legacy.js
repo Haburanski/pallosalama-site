@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-17-kaannokset',
+  build: '2026-12-17-yksirivi',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -3504,18 +3504,29 @@ function storeLyricsMode(m) {
     }
     {
       var tt = txt ? trFor(txt) : '';
-      var _key = txt + '|' + tt;
+      var _key = txt + '|' + tt + '|' + innerWidth;
       if (_key !== lastTxt) {
         ly.textContent = '';
         if (txt) {
           var _f3 = document.createElement('span');
           _f3.textContent = txt;
           ly.appendChild(_f3);
+          _f3.style.whiteSpace = 'nowrap';
+          _f3.style.display = 'inline-block';
+          var room = ly.clientWidth - 48,
+            need = _f3.offsetWidth;
+          if (room > 0 && need > room) {
+            _f3.style.fontSize = Math.max(55, Math.floor(room / need * 100)) + '%';
+            if (_f3.offsetWidth > room) _f3.style.whiteSpace = 'normal';
+          }
           if (tt) {
             var t = document.createElement('span');
             t.className = 'tr';
             t.textContent = tt;
             ly.appendChild(t);
+            var fp = parseFloat(getComputedStyle(_f3).fontSize),
+              tp = parseFloat(getComputedStyle(t).fontSize);
+            if (tp > fp * 0.85) t.style.fontSize = (fp * 0.85).toFixed(1) + 'px';
           }
         }
         lastTxt = _key;
