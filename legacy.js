@@ -781,7 +781,7 @@ function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) 
 function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 var CONFIG = {
-  lyricsThird: false,
+  lyricsThird: true,
   lyricsMain: false,
   lyricsUntil: '2026-12-14T03:00:00+02:00',
   rejoin: true,
@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-17-yksirivi',
+  build: '2026-12-17-kolmaskertapaalla',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
