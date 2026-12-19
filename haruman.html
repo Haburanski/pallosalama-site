@@ -326,7 +326,7 @@ setTimeout(function(){var v=document.getElementById('bgvid');if(v)show('video: p
 // V12.9 (20 Oct, hosting move): the MP3 lives in Cloudflare R2 (too big for page hosting). It is a different
 // address than the page, so the audio element asks for it with CORS (crossorigin) - without that, Web Audio
 // (Android Chrome, iPhone fade path) would play silence. The R2 bucket has a matching CORS rule.
-const CONFIG={lyricsThird:true/* 17 Dec (Harri): third-listening lyrics on the main site; tried on /haruman first (true = on) */,lyricsMain:false,lyricsUntil:'2026-12-14T03:00:00+02:00',rejoin:true,albumVideo:false,file:'https://audio.pallosalama.fi/Pallosalama_master5.mp3',fallbackFile:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec: if the music does not start or stalls for 8 s, the page switches to the fallback address by itself */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-19-kolmasteksti',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
+const CONFIG={lyricsThird:true/* 17 Dec (Harri): third-listening lyrics on the main site; tried on /haruman first (true = on) */,lyricsMain:false,lyricsUntil:'2026-12-14T03:00:00+02:00',rejoin:true,albumVideo:false,file:'https://audio.pallosalama.fi/Pallosalama_master5.mp3',fallbackFile:'https://pub-0c9d256591844e5baf3b4855be8c043d.r2.dev/Pallosalama_master5.mp3'/* 10 Dec: if the music does not start or stalls for 8 s, the page switches to the fallback address by itself */,lobby:3600,album:2009,cycle:3600,fadeIn:2,resumeFade:3,backstep:2,version:'12.9',build:'2026-12-19-lukea',visualFade:3,uiFadeAt:10,uiFadeEnd:5,lobbyFade:5,nameFadeAt:45,nameFadeDur:20,pauseGrace:30,trackStarts:[],driftThreshold:3,quietDriftThreshold:1,quietFrom:2004,quietTo:2021,driftBoundaryGuard:30,driftCooldown:60,maxSeekCorrections:3};
 if(!CONFIG.albumVideo)document.body.classList.add('no-album-video');
 const $=id=>document.getElementById(id);
 const a=$('lobby-audio'),btn=$('sound-toggle'),clock=$('clock'),label=$('clock-label'),message=$('lobby-message'),badge=$('live-badge'),blackout=$('blackout');
@@ -345,12 +345,12 @@ const LISTENS_KEY='pallosalama_listens',LMODE_KEY='pallosalama_lyrics_mode';
 function listens(){try{return Number(localStorage.getItem(LISTENS_KEY))||0;}catch(e){return 0;}}
 let hSim3=false;try{hSim3=allLangs&&localStorage.getItem('pallosalama_h_sim3')==='1';}catch(e){}
 function lyricsUnlocked(){return allLangs?hSim3:(CONFIG.lyricsThird&&listens()>=2);}
-const LYX={fi:{link:'Näytä sanoitukset',title:'Sanoitukset',music:'Näytä musiikin mukana',all:'Näytä kaikki sanoitukset',hide:'Piilota sanoitukset',barMusic:'Näytä musiikin mukana',note:'Voit nyt halutessasi nähdä sanoitukset teoksen aikana.'},
- en:{link:'Show lyrics',title:'Lyrics',music:'Synced with music',all:'Show all lyrics',hide:'Hide lyrics',barMusic:'Synced with music',note:'You can now see the lyrics during the piece if you like.'},
- ja:{link:'歌詞を表示',title:'歌詞',music:'音楽に合わせて表示',all:'すべての歌詞を表示',hide:'歌詞を非表示',barMusic:'音楽に合わせて表示',note:'ご希望なら、作品の再生中に歌詞を表示できるようになりました。'},
- zh:{link:'显示歌词',title:'歌词',music:'随音乐同步显示',all:'显示全部歌词',hide:'隐藏歌词',barMusic:'随音乐同步显示',note:'现在，你可以在作品播放时选择查看歌词。'},
- ka:{link:'ტექსტის ჩვენება',title:'სიმღერის ტექსტი',music:'მუსიკასთან სინქრონულად',all:'მთელი ტექსტის ჩვენება',hide:'ტექსტის დამალვა',barMusic:'მუსიკასთან სინქრონულად',note:'ახლა, თუ გსურს, ნაწარმოების დროს ტექსტის ნახვა შეგიძლია.'},
- ne:{link:'गीतका शब्द देखाउनुहोस्',title:'गीतका शब्द',music:'सङ्गीतसँगै देखाउनुहोस्',all:'सबै गीतका शब्द देखाउनुहोस्',hide:'गीतका शब्द लुकाउनुहोस्',barMusic:'सङ्गीतसँगै देखाउनुहोस्',note:'अब चाहनुहुन्छ भने रचनाको समयमा गीतका शब्द हेर्न सक्नुहुन्छ।'}};
+const LYX={fi:{link:'Näytä sanoitukset',title:'Sanoitukset',music:'Näytä musiikin mukana',all:'Näytä kaikki sanoitukset',hide:'Piilota sanoitukset',barMusic:'Näytä musiikin mukana',note:'Voit nyt lukea sanoitukset teoksen aikana.'},
+ en:{link:'Show lyrics',title:'Lyrics',music:'Synced with music',all:'Show all lyrics',hide:'Hide lyrics',barMusic:'Synced with music',note:'You can now read the lyrics during the piece.'},
+ ja:{link:'歌詞を表示',title:'歌詞',music:'音楽に合わせて表示',all:'すべての歌詞を表示',hide:'歌詞を非表示',barMusic:'音楽に合わせて表示',note:'作品の再生中に歌詞を読めるようになりました。'},
+ zh:{link:'显示歌词',title:'歌词',music:'随音乐同步显示',all:'显示全部歌词',hide:'隐藏歌词',barMusic:'随音乐同步显示',note:'现在，你可以在作品播放时阅读歌词。'},
+ ka:{link:'ტექსტის ჩვენება',title:'სიმღერის ტექსტი',music:'მუსიკასთან სინქრონულად',all:'მთელი ტექსტის ჩვენება',hide:'ტექსტის დამალვა',barMusic:'მუსიკასთან სინქრონულად',note:'ახლა ნაწარმოების დროს ტექსტის წაკითხვა შეგიძლია.'},
+ ne:{link:'गीतका शब्द देखाउनुहोस्',title:'गीतका शब्द',music:'सङ्गीतसँगै देखाउनुहोस्',all:'सबै गीतका शब्द देखाउनुहोस्',hide:'गीतका शब्द लुकाउनुहोस्',barMusic:'सङ्गीतसँगै देखाउनुहोस्',note:'अब तपाईं रचनाको समयमा गीतका शब्द पढ्न सक्नुहुन्छ।'}};
 function lyx(){return LYX[finnish?'fi':japanese?'ja':chinese?'zh':georgian?'ka':nepali?'ne':'en'];}
 let savedLang=null;try{savedLang=localStorage.getItem('pallosalama-lang');}catch(e){}
 let finnish,chinese,georgian,japanese,nepali,first,T,ST,UI;
