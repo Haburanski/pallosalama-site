@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-19-lukea',
+  build: '2026-12-19-piste',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -1149,7 +1149,7 @@ function applyTexts() {
     intro: 'Teos soi aina tasatunnein.',
     label: 'Seuraava kuuntelu alkaa',
     mins: function mins(n) {
-      return "".concat(n, " minuutin kuluttua");
+      return "".concat(n, " minuutin kuluttua.");
     },
     secs: function secs(c) {
       return c;
