@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-17-kolmaskertapaalla',
+  build: '2026-12-19-kolmasteksti',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -856,7 +856,7 @@ var LYX = {
     all: 'Näytä kaikki sanoitukset',
     hide: 'Piilota sanoitukset',
     barMusic: 'Näytä musiikin mukana',
-    note: 'Teoksen soidessa voit halutessasi saada sanoitukset näkyviin.'
+    note: 'Voit nyt halutessasi nähdä sanoitukset teoksen aikana.'
   },
   en: {
     link: 'Show lyrics',
@@ -865,7 +865,7 @@ var LYX = {
     all: 'Show all lyrics',
     hide: 'Hide lyrics',
     barMusic: 'Synced with music',
-    note: 'While the piece plays, you can show the lyrics if you like.'
+    note: 'You can now see the lyrics during the piece if you like.'
   },
   ja: {
     link: '歌詞を表示',
@@ -874,7 +874,7 @@ var LYX = {
     all: 'すべての歌詞を表示',
     hide: '歌詞を非表示',
     barMusic: '音楽に合わせて表示',
-    note: '作品の再生中、ご希望なら歌詞を表示できます。'
+    note: 'ご希望なら、作品の再生中に歌詞を表示できるようになりました。'
   },
   zh: {
     link: '显示歌词',
@@ -883,7 +883,7 @@ var LYX = {
     all: '显示全部歌词',
     hide: '隐藏歌词',
     barMusic: '随音乐同步显示',
-    note: '作品播放时，你可以选择显示歌词。'
+    note: '现在，你可以在作品播放时选择查看歌词。'
   },
   ka: {
     link: 'ტექსტის ჩვენება',
@@ -892,7 +892,7 @@ var LYX = {
     all: 'მთელი ტექსტის ჩვენება',
     hide: 'ტექსტის დამალვა',
     barMusic: 'მუსიკასთან სინქრონულად',
-    note: 'ნაწარმოების ჟღერისას შეგიძლია, თუ გსურს, ტექსტი გამოაჩინო.'
+    note: 'ახლა, თუ გსურს, ნაწარმოების დროს ტექსტის ნახვა შეგიძლია.'
   },
   ne: {
     link: 'गीतका शब्द देखाउनुहोस्',
@@ -901,7 +901,7 @@ var LYX = {
     all: 'सबै गीतका शब्द देखाउनुहोस्',
     hide: 'गीतका शब्द लुकाउनुहोस्',
     barMusic: 'सङ्गीतसँगै देखाउनुहोस्',
-    note: 'रचना बजिरहँदा चाहनुहुन्छ भने गीतका शब्द देखाउन सक्नुहुन्छ।'
+    note: 'अब चाहनुहुन्छ भने रचनाको समयमा गीतका शब्द हेर्न सक्नुहुन्छ।'
   }
 };
 function lyx() {
