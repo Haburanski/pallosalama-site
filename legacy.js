@@ -795,7 +795,7 @@ var CONFIG = {
   resumeFade: 3,
   backstep: 2,
   version: '12.9',
-  build: '2026-12-19-piste',
+  build: '2026-12-19-pisteet',
   visualFade: 3,
   uiFadeAt: 10,
   uiFadeEnd: 5,
@@ -1158,25 +1158,25 @@ function applyTexts() {
     intro: '作品は毎正時に流れます。',
     label: '次のリスニングは',
     mins: function mins(n) {
-      return "".concat(n, " \u5206\u5F8C\u306B\u59CB\u307E\u308A\u307E\u3059");
+      return "".concat(n, " \u5206\u5F8C\u306B\u59CB\u307E\u308A\u307E\u3059\u3002");
     },
     secs: function secs(c) {
-      return "".concat(c, " \u5F8C\u306B\u59CB\u307E\u308A\u307E\u3059");
+      return "".concat(c, " \u5F8C\u306B\u59CB\u307E\u308A\u307E\u3059\u3002");
     }
   } : chinese ? {
     intro: '本作品每逢整点播放。',
     label: '下一场聆听会',
     mins: function mins(n) {
-      return "".concat(n, " \u5206\u949F\u540E\u5F00\u59CB");
+      return "".concat(n, " \u5206\u949F\u540E\u5F00\u59CB\u3002");
     },
     secs: function secs(c) {
-      return "".concat(c, " \u540E\u5F00\u59CB");
+      return "".concat(c, " \u540E\u5F00\u59CB\u3002");
     }
   } : nepali ? {
     intro: 'यो रचना हरेक घण्टाको सुरुमा बज्छ।',
     label: 'अर्को सुनाइ सुरु हुन्छ',
     mins: function mins(n) {
-      return "".concat(n, " \u092E\u093F\u0928\u0947\u091F\u092E\u093E");
+      return "".concat(n, " \u092E\u093F\u0928\u0947\u091F\u092E\u093E\u0964");
     },
     secs: function secs(c) {
       return c;
@@ -1185,7 +1185,7 @@ function applyTexts() {
     intro: 'ნაწარმოები ჟღერს ყოველი საათის დასაწყისში.',
     label: 'შემდეგი მოსმენა დაიწყება',
     mins: function mins(n) {
-      return "".concat(n, " \u10EC\u10E3\u10D7\u10E8\u10D8");
+      return "".concat(n, " \u10EC\u10E3\u10D7\u10E8\u10D8.");
     },
     secs: function secs(c) {
       return c;
@@ -1194,10 +1194,10 @@ function applyTexts() {
     intro: 'The piece begins every full hour.',
     label: 'Next listening session starts',
     mins: function mins(n) {
-      return "in ".concat(n, " minutes");
+      return "in ".concat(n, " minutes.");
     },
     secs: function secs(c) {
-      return "in ".concat(c);
+      return "in ".concat(c, ".");
     }
   };
   {
@@ -2619,7 +2619,7 @@ function lockTitle(rem) {
     artist = '';
   if (mode === 'LOBBY' && rem > 0) {
     var n = Math.max(1, Math.ceil(rem / 60));
-    title = finnish ? "Pallosalama ".concat(n, " min kuluttua. Nyt soi: Odotusmusiikki") : "Pallosalama \xB7 ".concat(ST.mins(n), ". ").concat(T.wait || '');
+    title = finnish ? "Pallosalama ".concat(n, " min kuluttua. Nyt soi: Odotusmusiikki") : "Pallosalama \xB7 ".concat(ST.mins(n), " ").concat(T.wait || '');
     artist = '';
   }
   var key = title + '|' + artist;
